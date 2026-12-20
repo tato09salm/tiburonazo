@@ -1,5 +1,6 @@
 import { getUsers } from "@/actions/admin.actions";
 import { ToggleUserStatus } from "@/components/admin/ToggleUserStatus";
+import { UserRoleSelect } from "@/components/admin/UserRoleSelect";
 import { UserForm } from "@/components/admin/UserForm";
 import { Pagination } from "@/components/admin/Pagination";
 import { UserFilters } from "@/components/admin/UserFilters";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Usuarios - Admin" };
 const ROLE_COLORS: Record<string, string> = {
   ADMIN: "bg-purple-100 text-purple-700",
   VENDEDOR: "bg-blue-100 text-blue-700",
+  DISTRIBUIDOR: "bg-teal-100 text-teal-700",
   CLIENTE: "bg-gray-100 text-gray-600",
 };
 
@@ -100,9 +102,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                           </td>
                           <td className="px-6 py-4 text-gray-600">{u.email}</td>
                           <td className="px-6 py-4">
-                            <span className={`px-2 py-1 rounded text-[10px] font-black uppercase ${ROLE_COLORS[u.role]}`}>
-                              {u.role}
-                            </span>
+                            <UserRoleSelect userId={u.id} currentRole={u.role} />
                           </td>
                           <td className="px-6 py-4 text-center">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${u.isActive

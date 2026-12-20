@@ -1,7 +1,8 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { PaymentMethod, MoveType, Prisma } from "@prisma/client";
+import { PaymentMethod, MoveType, Prisma, Role } from "@prisma/client";
+import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
@@ -479,6 +480,26 @@ export async function toggleUserStatus(id: string, currentStatus: boolean) {
     revalidatePath("/admin/users");
   } catch (error) {
     throw new Error("No se pudo actualizar el estado del usuario");
+  }
+}
+
+/**
+ * Cambia el rol de un usuario (solo ADMIN).
+ */
+export async function updateUserRole(id: string, role: Role) {
+  const session = await auth();
+  if ((session?.user as { role?: string })?.role !== "ADMIN") {
+    throw new Error("No autorizado para cambiar roles");
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id },
+      data: { role },
+    });
+    revalidatePath("/admin/users");
+  } catch {
+    throw new Error("No se pudo actualizar el rol del usuario");
   }
 }
 

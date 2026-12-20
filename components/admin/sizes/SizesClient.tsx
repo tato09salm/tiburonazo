@@ -1,9 +1,26 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Plus, Pencil, Trash2, Search, Loader2, Save, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Loader2, X, Filter, AlertCircle } from "lucide-react";
 import { createSize, updateSize, deleteSize } from "@/actions/size.actions";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+function compareSizesAlphaNum(aLabel: string, bLabel: string): number {
+  const aTrim = aLabel.trim();
+  const bTrim = bLabel.trim();
+  const aIsNum = /^\d+(\.\d+)?$/.test(aTrim);
+  const bIsNum = /^\d+(\.\d+)?$/.test(bTrim);
+
+  if (aIsNum && bIsNum) {
+    return Number(aTrim) - Number(bTrim);
+  }
+  if (!aIsNum && !bIsNum) {
+    return aTrim.localeCompare(bTrim, "es", { numeric: true, sensitivity: "base" });
+  }
+  // Letras primero (a, b, c...), luego números (1, 2, 3...)
+  return aIsNum ? 1 : -1;
+}
 
 interface Size {
   id: string;
@@ -21,6 +38,7 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
   const router = useRouter();
   const [sizes, setSizes] = useState<Size[]>(initialSizes);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [editingSize, setEditingSize] = useState<Size | null>(null);
@@ -29,6 +47,7 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -39,13 +58,30 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
   }, [sizes, productCategories]);
 
   const filteredSizes = useMemo(() => {
-    return sizes.filter((s) =>
-      s.label.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.category && s.category.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  }, [sizes, searchTerm]);
+    const q = searchTerm.trim().toLowerCase();
+    return sizes
+      .filter((s) => {
+        const matchesSearch =
+          !q ||
+          s.label.toLowerCase().includes(q) ||
+          (s.category && s.category.toLowerCase().includes(q));
+
+        const matchesCategory =
+          categoryFilter === "ALL" ||
+          (categoryFilter === "GENERAL"
+            ? !s.category
+            : (s.category || "")
+                .split(",")
+                .map((c) => c.trim().toLowerCase())
+                .includes(categoryFilter.toLowerCase()));
+
+        return matchesSearch && matchesCategory;
+      })
+      .sort((a, b) => compareSizesAlphaNum(a.label, b.label));
+  }, [sizes, searchTerm, categoryFilter]);
 
   const handleOpenModal = (size?: Size) => {
+    setFormError(null);
     if (size) {
       setEditingSize(size);
       setLabel(size.label);
@@ -55,7 +91,7 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
     } else {
       setEditingSize(null);
       setLabel("");
-      setSelectedCategories([]);
+      setSelectedCategories(["Default"]);
       setSortOrder(0);
     }
     setIsModalOpen(true);
@@ -67,6 +103,7 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
     setLabel("");
     setSelectedCategories([]);
     setSortOrder(0);
+    setFormError(null);
   };
 
   const addCategory = (cat: string) => {
@@ -99,34 +136,32 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
     const categoryString = selectedCategories.join(", ");
 
     setSubmitting(true);
+    setFormError(null);
     try {
       if (editingSize) {
         const updated = await updateSize(editingSize.id, { 
-          label, 
-          category: categoryString || undefined, 
+          label: label.trim(), 
+          category: categoryString || null, 
           sortOrder: Number(sortOrder) 
         });
-        setSizes(sizes.map((s) => (s.id === updated.id ? (updated as Size) : s)).sort((a, b) => {
-          if (a.category !== b.category) return (a.category || "").localeCompare(b.category || "");
-          return a.sortOrder - b.sortOrder;
-        }));
+        setSizes(sizes.map((s) => (s.id === updated.id ? (updated as Size) : s)));
+        toast.success("Talla actualizada");
       } else {
         const created = await createSize({ 
-          label, 
-          category: categoryString || undefined, 
+          label: label.trim(), 
+          category: categoryString || null, 
           sortOrder: Number(sortOrder) 
         });
-        const newSizes = [...sizes, created as Size].sort((a, b) => {
-          if (a.category !== b.category) return (a.category || "").localeCompare(b.category || "");
-          return a.sortOrder - b.sortOrder;
-        });
-        setSizes(newSizes);
+        setSizes([...sizes, created as Size]);
+        toast.success("Talla creada");
       }
       handleCloseModal();
       router.refresh();
     } catch (error) {
       console.error(error);
-      alert("Error al guardar la talla");
+      const msg = error instanceof Error ? error.message : "Error al guardar la talla";
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -153,31 +188,57 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading text-3xl font-bold text-gray-900">Gestionar Tallas</h1>
-          <p className="text-gray-500 text-sm mt-1">{sizes.length} tallas registradas</p>
+          <p className="text-gray-500 text-sm mt-1">{sizes.length} tallas registradas (orden alfabético y numérico)</p>
         </div>
-        <button
-          onClick={() => handleOpenModal()}
-          className="btn-primary flex items-center gap-2"
-        >
-          <Plus size={18} /> Agregar
-        </button>
       </div>
 
-      {/* Search */}
-      <div className="mb-6 max-w-sm">
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+      {/* Barra superior: Buscador + Filtro Categoría + Agregar */}
+      <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <div className="relative flex-1">
+          <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar tallas o categorías..."
-            className="input pl-9 text-sm h-10"
+            className="input pl-10 pr-8 text-sm h-10 w-full border-gray-200 focus:border-primary"
           />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              title="Limpiar búsqueda"
+            >
+              <X size={15} />
+            </button>
+          )}
         </div>
+
+        <div className="relative min-w-[180px]">
+          <Filter size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="input pl-9 h-10 text-xs appearance-none cursor-pointer border-gray-200 w-full"
+          >
+            <option value="ALL">Todas las categorías</option>
+            <option value="GENERAL">Sin categoría (General)</option>
+            {existingCategories.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          onClick={() => handleOpenModal()}
+          className="btn-primary h-10 px-4 text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap"
+        >
+          <Plus size={16} /> Agregar talla
+        </button>
       </div>
 
       <div className="card overflow-hidden">
@@ -327,6 +388,12 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
                 />
                 <p className="text-[10px] text-gray-400 mt-1 italic">Define el orden en el que aparecerá en la tienda (menor a mayor).</p>
               </div>
+              {formError && (
+                <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2 text-left">
+                  <AlertCircle size={16} className="text-red-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-red-600 font-medium leading-tight">{formError}</p>
+                </div>
+              )}
               <div className="flex gap-3 pt-2">
                 <button
                   type="button"

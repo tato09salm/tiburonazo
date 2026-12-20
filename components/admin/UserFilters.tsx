@@ -54,6 +54,7 @@ export function UserFilters() {
           <option value="ALL">Todos los roles</option>
           <option value="ADMIN">Admin</option>
           <option value="VENDEDOR">Vendedor</option>
+          <option value="DISTRIBUIDOR">Distribuidor</option>
           <option value="CLIENTE">Cliente</option>
         </select>
       </div>

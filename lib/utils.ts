@@ -25,13 +25,22 @@ export function slugify(text: string): string {
     .trim();
 }
 
-export function generateSKU(productCode: string, variant: { color?: string; size?: string; estampado?: string; diseno?: string }): string {
-  const parts = [productCode];
-  if (variant.color) parts.push(variant.color.substring(0, 3).toUpperCase());
-  if (variant.size) parts.push(String(variant.size));
+export function generateSKU(
+  productCode: string,
+  variant: { modelo?: string | null; estampado?: string | null; diseno?: string | null; color?: string | null; size?: string | null }
+): string {
+  const parts = [productCode.trim()];
+  if (variant.modelo) parts.push(variant.modelo);
   const est = variant.estampado || variant.diseno;
-  if (est) parts.push(est.substring(0, 4).toUpperCase());
-  return parts.join("-");
+  if (est) parts.push(est);
+  if (variant.color) parts.push(variant.color);
+  if (variant.size) parts.push(String(variant.size));
+  return parts
+    .filter(Boolean)
+    .join("-")
+    .toUpperCase()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
 }
 
 export function getMinMaxPrice(variants: { price: number; isActive: boolean }[]) {
@@ -46,4 +55,48 @@ export function generateOrderCode(): string {
   const dateStr = date.toISOString().slice(0, 10).replace(/-/g, "");
   const random = Math.random().toString(36).substring(2, 7).toUpperCase();
   return `TIB-${dateStr}-${random}`;
+}
+
+/**
+ * Devuelve el precio efectivo de una variante según el rol del usuario:
+ * - DISTRIBUIDOR: usa distributorPrice (si > 0) sin mostrar oferta minorista.
+ * - Comprador común: si hay oferta válida (0 < oldPrice < price), cobra oldPrice y tacha price (precio base).
+ */
+export function getEffectiveVariantPrice(
+  variant: { price: number; oldPrice?: number | null; distributorPrice?: number | null },
+  role?: string | null
+): { price: number; oldPrice: number | null; isDistributorPrice: boolean } {
+  const isDistributor =
+    role === "DISTRIBUIDOR" &&
+    variant.distributorPrice !== null &&
+    variant.distributorPrice !== undefined &&
+    variant.distributorPrice > 0;
+
+  if (isDistributor) {
+    return {
+      price: variant.distributorPrice!,
+      oldPrice: null,
+      isDistributorPrice: true,
+    };
+  }
+
+  const hasValidOffer =
+    variant.oldPrice !== null &&
+    variant.oldPrice !== undefined &&
+    variant.oldPrice > 0 &&
+    variant.oldPrice < variant.price;
+
+  if (hasValidOffer) {
+    return {
+      price: variant.oldPrice!,
+      oldPrice: variant.price,
+      isDistributorPrice: false,
+    };
+  }
+
+  return {
+    price: variant.price,
+    oldPrice: null,
+    isDistributorPrice: false,
+  };
 }

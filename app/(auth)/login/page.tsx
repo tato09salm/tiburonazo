@@ -41,8 +41,7 @@ export default function LoginPage() {
           setError("Ocurrió un error al intentar ingresar");
         }
       } else {
-        router.push(redirect);
-        router.refresh();
+        window.location.href = redirect;
       }
     } catch {
       setError("Ocurrió un error inesperado");

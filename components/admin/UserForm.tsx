@@ -104,6 +104,7 @@ export function UserForm() {
         <label className="block text-xs font-semibold text-gray-600 mb-1">Rol *</label>
         <select {...register("role")} className="input text-sm">
           <option value="CLIENTE">Cliente</option>
+          <option value="DISTRIBUIDOR">Distribuidor</option>
           <option value="VENDEDOR">Vendedor</option>
           <option value="ADMIN">Admin</option>
         </select>

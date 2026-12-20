@@ -199,10 +199,12 @@ interface VariantInput {
   sku: string;
   colorId?: string;
   sizeId?: string;
+  modelo?: string | null;
   estampado?: string;
   diseno?: string;
   price: number;
-  oldPrice?: number;
+  oldPrice?: number | null;
+  distributorPrice?: number | null;
   stock: number;
   isOutlet?: boolean;
   sectionIds?: string[];
@@ -246,6 +248,7 @@ async function syncProductImages(
         where: { id: img.id },
         data: {
           order: img.order,
+          alt: img.alt || null,
           colorId: img.colorId || null,
         },
       });
@@ -254,6 +257,7 @@ async function syncProductImages(
       const created = await tx.productImage.create({
         data: {
           url: img.url,
+          alt: img.alt || null,
           order: img.order,
           colorId: img.colorId || null,
           productId,
@@ -314,9 +318,11 @@ export async function createProduct(data: {
             sku: v.sku,
             colorId: v.colorId || null,
             sizeId: v.sizeId || null,
+            modelo: v.modelo || null,
             estampado: v.estampado || v.diseno || null,
             price: v.price,
             oldPrice: v.oldPrice ?? null,
+            distributorPrice: v.distributorPrice ?? null,
             stock: v.stock,
             productImageId: primaryId,
             productId: created.id,
@@ -364,6 +370,7 @@ export async function updateProduct(
     material: string | null;
     linea: string | null;
     modelo: string | null;
+    weight: number | null;
     isActive: boolean;
     isFeatured: boolean;
     categoryId: string;
@@ -379,6 +386,7 @@ export async function updateProduct(
         ...rest,
         linea: rest.linea || null,
         modelo: rest.modelo || null,
+        ...(rest.weight !== undefined && { weight: rest.weight }),
       };
 
       if (categoryId) {
@@ -516,10 +524,12 @@ export async function upsertVariant(
     sku: string;
     colorId?: string;
     sizeId?: string;
+    modelo?: string | null;
     estampado?: string;
     diseno?: string;
     price: number;
-    oldPrice?: number;
+    oldPrice?: number | null;
+    distributorPrice?: number | null;
     stock: number;
     isOutlet?: boolean;
     sectionIds?: string[];

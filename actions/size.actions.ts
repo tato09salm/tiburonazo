@@ -13,21 +13,51 @@ export async function getSizes() {
   });
 }
 
-export async function createSize(data: { label: string; category?: string; sortOrder?: number }) {
-  const size = await prisma.size.create({
-    data,
-  });
-  revalidatePath("/admin", "layout");
-  return size;
+export async function createSize(data: { label: string; category?: string | null; sortOrder?: number }) {
+  const label = data.label.trim();
+  if (!label) throw new Error("La etiqueta de la talla es obligatoria.");
+  try {
+    const size = await prisma.size.create({
+      data: {
+        label,
+        category: data.category?.trim() ? data.category.trim() : null,
+        sortOrder: data.sortOrder ?? 0,
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return size;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe una talla con esa etiqueta.");
+    }
+    throw err;
+  }
 }
 
-export async function updateSize(id: string, data: { label: string; category?: string; sortOrder?: number }) {
-  const size = await prisma.size.update({
-    where: { id },
-    data,
-  });
-  revalidatePath("/admin", "layout");
-  return size;
+export async function updateSize(id: string, data: { label: string; category?: string | null; sortOrder?: number }) {
+  const label = data.label.trim();
+  if (!label) throw new Error("La etiqueta de la talla es obligatoria.");
+  try {
+    const size = await prisma.size.update({
+      where: { id },
+      data: {
+        label,
+        category: data.category?.trim() ? data.category.trim() : null,
+        sortOrder: data.sortOrder ?? 0,
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return size;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe una talla con esa etiqueta.");
+    }
+    throw err;
+  }
 }
 
 export async function deleteSize(id: string) {

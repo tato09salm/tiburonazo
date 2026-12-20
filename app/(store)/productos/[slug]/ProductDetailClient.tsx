@@ -1,8 +1,9 @@
 "use client";
 import { useState, useMemo } from "react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getEffectiveVariantPrice } from "@/lib/utils";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductInfo } from "@/components/product/ProductInfo";
 import { ProductCardComponent } from "@/components/store/product-card";
@@ -15,6 +16,8 @@ interface Props {
 }
 
 export function ProductDetailClient({ product, relatedProducts }: Props) {
+  const { data: session } = useSession();
+  const userRole = (session?.user as { role?: string } | undefined)?.role;
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(product.variants[0] ?? null);
   const [showAllImages, setShowAllImages] = useState(false);
   const [openSection, setOpenSection] = useState<"description" | "specs" | null>(null);
@@ -38,8 +41,9 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
     return product.images;
   }, [selectedVariant, product.images]);
 
-  const discountBadge = selectedVariant?.oldPrice && selectedVariant.oldPrice > selectedVariant.price
-    ? Math.round(((selectedVariant.oldPrice - selectedVariant.price) / selectedVariant.oldPrice) * 100)
+  const effectivePrice = selectedVariant ? getEffectiveVariantPrice(selectedVariant, userRole) : null;
+  const discountBadge = !effectivePrice?.isDistributorPrice && effectivePrice?.oldPrice && effectivePrice.oldPrice > effectivePrice.price
+    ? Math.round(((effectivePrice.oldPrice - effectivePrice.price) / effectivePrice.oldPrice) * 100)
     : null;
 
   return (
@@ -58,10 +62,10 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
         <h1 className="text-2xl font-black text-gray-900 uppercase leading-tight">
           {product.title}
         </h1>
-        {selectedVariant && (
+        {effectivePrice && (
           <PriceDisplay 
-            price={selectedVariant.price} 
-            oldPrice={selectedVariant.oldPrice} 
+            price={effectivePrice.price} 
+            oldPrice={effectivePrice.oldPrice} 
             size="lg" 
           />
         )}
@@ -119,6 +123,9 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
               <div className={cn("overflow-hidden transition-all duration-300", openSection === "specs" ? "max-h-96 pb-6" : "max-h-0")}>
                 <div className="grid grid-cols-2 gap-y-4 gap-x-8">
                   {product.brand && <SpecItem label="Marca" value={product.brand.name} />}
+                  {(selectedVariant?.modelo || product.modelo) && (
+                    <SpecItem label="Modelo" value={(selectedVariant?.modelo || product.modelo)!} />
+                  )}
                   <SpecItem label="Material" value={product.material || "Premium"} />
                   <SpecItem 
                     label="Sección" 
