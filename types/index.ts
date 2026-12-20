@@ -25,10 +25,12 @@ export interface ProductVariant {
   sizeId: string | null;  
   color: { id: string; name: string; hex: string | null; swatchUrl?: string | null; sourceImageUrl?: string | null; cropX?: number | null; cropY?: number | null; cropRadius?: number | null } | null;
   size: { id: string; label: string; category?: string | null; sortOrder?: number } | null;
+  modelo?: string | null;
   estampado: string | null;
   diseno?: string | null;
   price: number;
   oldPrice: number | null;
+  distributorPrice?: number | null;
   stock: number;
   isActive: boolean;
   sections: Section[];

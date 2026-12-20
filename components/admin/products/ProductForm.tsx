@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct, updateProduct, upsertVariant, deleteVariant, getNextProductCode } from "@/actions/product.actions";
 import { getBrands } from "@/actions/brand.actions";
-import { Plus, Trash2, Save, Loader2, Search, X, Upload, Image as ImageIcon, GalleryHorizontalEnd, Palette, Eye } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, Search, X, Upload, Image as ImageIcon, GalleryHorizontalEnd, Palette, Eye, RefreshCw, Star, Link2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandManager } from "./BrandManager";
 import { CustomColorModal } from "./CustomColorModal";
@@ -22,9 +22,11 @@ interface Variant {
   sku: string;
   colorId: string | null;
   sizeId: string | null;
+  modelo: string | null;
   estampado: string | null;
   price: number;
   oldPrice: number | null;
+  distributorPrice: number | null;
   stock: number;
   sectionIds: string[];
   imageKeys: string[];
@@ -74,9 +76,11 @@ const emptyVariant = (code: string = "", defaultSectionIds: string[] = []): Vari
   sku: code.trim().toUpperCase().replace(/\s+/g, "-"),
   colorId: null,
   sizeId: null,
+  modelo: null,
   estampado: null,
   price: 0,
   oldPrice: null,
+  distributorPrice: null,
   stock: 0,
   sectionIds: [...defaultSectionIds],
   imageKeys: [],
@@ -124,8 +128,10 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
           ...v,
           colorId: v.colorId ?? null,
           sizeId: v.sizeId ?? null,
+          modelo: v.modelo ?? product?.modelo ?? null,
           estampado: (v as any).estampado ?? (v as any).diseno ?? "",
   oldPrice: v.oldPrice,
+  distributorPrice: v.distributorPrice ?? null,
   sectionIds: v.sections?.map((s) => s.id) ?? [],
           imageKeys: merged,
           isAutoSku: false,
@@ -142,6 +148,9 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
   const [variantIndexToDelete, setVariantIndexToDelete] = useState<number | null>(null);
   const [isDeletingVariant, setIsDeletingVariant] = useState(false);
   const [galleryOpenForVariant, setGalleryOpenForVariant] = useState<number | null>(null);
+  const [urlModalForVariant, setUrlModalForVariant] = useState<number | null>(null);
+  const [imageUrlInput, setImageUrlInput] = useState("");
+  const [imageViewLabel, setImageViewLabel] = useState("Vista 3D Diagonal");
   const [isImageDeleteModalOpen, setIsImageDeleteModalOpen] = useState(false);
   const [imageKeyToDelete, setImageKeyToDelete] = useState<string | null>(null);
   const [imageDeleteUsingCount, setImageDeleteUsingCount] = useState(0);
@@ -170,6 +179,63 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
     });
     return init;
   });
+
+  const [priceDraft, setPriceDraft] = useState<Record<string, string>>({});
+  const [invalidField, setInvalidField] = useState<string | null>(null);
+
+  function focusVariantField(index: number, field: "sku" | "price" | "oldPrice" | "distributorPrice") {
+    const key = `${index}-${field}`;
+    setInvalidField(key);
+    const candidates = document.querySelectorAll<HTMLElement>(`[data-variant-field="${key}"]`);
+    const visibleTarget = Array.from(candidates).find((el) => el.offsetParent !== null) || candidates[0];
+    if (visibleTarget) {
+      visibleTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        visibleTarget.focus();
+        if (visibleTarget instanceof HTMLInputElement) {
+          visibleTarget.select();
+        }
+      }, 150);
+    }
+  }
+
+  function getPriceValue(i: number, field: "price" | "oldPrice" | "distributorPrice", numericVal: number | null) {
+    const key = `${i}-${field}`;
+    if (priceDraft[key] !== undefined) return priceDraft[key];
+    if (numericVal === null || numericVal === undefined) return "";
+    if (field === "price" && numericVal === 0) return "";
+    return String(numericVal);
+  }
+
+  function handlePriceChange(i: number, field: "price" | "oldPrice" | "distributorPrice", rawValue: string) {
+    let clean = rawValue.replace(",", ".").replace(/[^0-9.]/g, "");
+    const dotIdx = clean.indexOf(".");
+    if (dotIdx !== -1) {
+      clean = clean.slice(0, dotIdx + 1) + clean.slice(dotIdx + 1).replace(/\./g, "");
+    }
+    const key = `${i}-${field}`;
+    if (invalidField === key) setInvalidField(null);
+    setPriceDraft((prev) => ({ ...prev, [key]: clean }));
+
+    if (clean === "" || clean === ".") {
+      updateVariant(i, field, field === "price" ? 0 : null);
+    } else {
+      const parsed = Number(clean);
+      if (!Number.isNaN(parsed)) {
+        updateVariant(i, field, parsed);
+      }
+    }
+  }
+
+  function handlePriceBlur(i: number, field: "price" | "oldPrice" | "distributorPrice") {
+    const key = `${i}-${field}`;
+    setPriceDraft((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
 
   const filteredBrands = useMemo(() => {
     return brands.filter(b => b.name.toLowerCase().includes(brandSearch.toLowerCase()));
@@ -271,6 +337,14 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
   function generateSKU(variant: Variant, productCode: string) {
     const parts = [productCode.trim()];
 
+    if (variant.modelo) {
+      parts.push(variant.modelo);
+    }
+
+    if (variant.estampado) {
+      parts.push(variant.estampado);
+    }
+
     if (variant.colorId) {
       const color = colors.find(c => c.id === variant.colorId);
       if (color) parts.push(color.name);
@@ -279,10 +353,6 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
     if (variant.sizeId) {
       const size = sizes.find(s => s.id === variant.sizeId);
       if (size) parts.push(size.label);
-    }
-
-    if (variant.estampado) {
-      parts.push(variant.estampado);
     }
 
     return parts
@@ -300,9 +370,10 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
       let newVariant = { ...v, [key]: val };
 
       if (key === "sku") {
+        if (invalidField === `${i}-sku`) setInvalidField(null);
         newVariant.isAutoSku = false;
         newVariant.sku = String(val || "").toUpperCase().replace(/\s+/g, "-");
-      } else if (["colorId", "sizeId", "estampado", "diseno"].includes(key)) {
+      } else if (["colorId", "sizeId", "estampado", "diseno", "modelo"].includes(key)) {
         if (newVariant.isAutoSku) {
           newVariant.sku = generateSKU(newVariant, form.code);
         }
@@ -310,6 +381,15 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
 
       return newVariant;
     }));
+  }
+
+  function regenerateVariantSku(i: number) {
+    if (invalidField === `${i}-sku`) setInvalidField(null);
+    setVariants((vs) =>
+      vs.map((v, idx) =>
+        idx === i ? { ...v, isAutoSku: true, sku: generateSKU(v, form.code) } : v
+      )
+    );
   }
 
   function toggleVariantSection(i: number, sectionId: string) {
@@ -524,6 +604,52 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
     }));
   }
 
+  function setPrimaryVariantImage(variantIdx: number, imageKey: string) {
+    setVariants(vs => vs.map((v, idx) => {
+      if (idx !== variantIdx) return v;
+      const rest = v.imageKeys.filter(k => k !== imageKey);
+      return { ...v, imageKeys: [imageKey, ...rest] };
+    }));
+    toast.success("Imagen marcada como Principal (3D / #1)");
+  }
+
+  function updateImageViewLabel(imageKey: string, alt: string) {
+    setImages(prev => prev.map(img =>
+      (img.id === imageKey || img._key === imageKey) ? { ...img, alt } : img
+    ));
+  }
+
+  function handleAddImageByUrl(e: React.FormEvent) {
+    e.preventDefault();
+    if (urlModalForVariant === null) return;
+    const url = imageUrlInput.trim();
+    if (!url || (!url.startsWith("http://") && !url.startsWith("https://") && !url.startsWith("/"))) {
+      toast.error("Ingresa una URL válida (https://... o /...)");
+      return;
+    }
+    const targetVariant = variants[urlModalForVariant];
+    const key = tempKey();
+    const newImg: ProductImage = {
+      _key: key,
+      url,
+      alt: imageViewLabel.trim() || undefined,
+      order: images.length,
+      colorId: targetVariant?.colorId ?? null,
+    };
+    setImages(prev => [...prev, newImg]);
+    setVariants(vs => vs.map((v, idx) => {
+      if (idx !== urlModalForVariant) return v;
+      const is3D = imageViewLabel.toLowerCase().includes("3d");
+      return {
+        ...v,
+        imageKeys: is3D ? [key, ...v.imageKeys] : [...v.imageKeys, key],
+      };
+    }));
+    setImageUrlInput("");
+    setUrlModalForVariant(null);
+    toast.success("Imagen por URL agregada");
+  }
+
   function tryAssignFirstMatch(v: Variant): string[] {
     return v.imageKeys;
   }
@@ -561,8 +687,72 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
         return;
       }
 
+      setInvalidField(null);
+      const seenSkus = new Set<string>();
+      for (let idx = 0; idx < variants.length; idx++) {
+        const v = variants[idx];
+        const cleanSku = v.sku.trim();
+        const label = cleanSku || `Variante #${idx + 1}`;
+
+        if (!cleanSku) {
+          const msg = `Falta el SKU en Variante #${idx + 1}`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "sku");
+          setLoading(false);
+          return;
+        }
+        if (seenSkus.has(cleanSku.toUpperCase())) {
+          const msg = `El SKU "${cleanSku}" está repetido en Variante #${idx + 1}`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "sku");
+          setLoading(false);
+          return;
+        }
+        seenSkus.add(cleanSku.toUpperCase());
+
+        const base = Number(v.price || 0);
+        const offer = v.oldPrice !== null && v.oldPrice !== undefined && String(v.oldPrice) !== "" ? Number(v.oldPrice) : null;
+        const dist = v.distributorPrice !== null && v.distributorPrice !== undefined && String(v.distributorPrice) !== "" ? Number(v.distributorPrice) : null;
+
+        if (base <= 0) {
+          const msg = `El Precio base debe ser mayor a 0 en ${label}`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "price");
+          setLoading(false);
+          return;
+        }
+        if (offer !== null && (offer <= 0 || offer >= base)) {
+          const msg = `En ${label}, el precio de Oferta (${offer}) debe ser menor al Precio base (${base})`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "oldPrice");
+          setLoading(false);
+          return;
+        }
+        if (dist !== null && (dist <= 0 || dist >= base)) {
+          const msg = `En ${label}, el Precio Distribuidor (${dist}) debe ser menor al Precio base (${base})`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "distributorPrice");
+          setLoading(false);
+          return;
+        }
+        if (dist !== null && offer !== null && dist >= offer) {
+          const msg = `En ${label}, el Precio Distribuidor (${dist}) debe ser menor al precio de Oferta (${offer})`;
+          toast.error(msg);
+          setError(msg);
+          focusVariantField(idx, "distributorPrice");
+          setLoading(false);
+          return;
+        }
+      }
+
       const imagesToSave = images.map((img, idx) => ({
         url: img.url,
+        alt: img.alt || undefined,
         order: idx,
         colorId: img.colorId ?? undefined,
         ...(img.id && { id: img.id }),
@@ -573,9 +763,10 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
         const result = await updateProduct(product.id, {
           title: form.title,
           description: form.description,
-          material: form.material,
+          material: form.material.trim() || null,
           linea: form.linea || null,
           modelo: form.modelo || null,
+          weight: form.weight !== "" && form.weight !== null && form.weight !== undefined ? Number(form.weight) : null,
           isFeatured: form.isFeatured,
           categoryId: form.categoryId,
           brandId: form.brandId || undefined,
@@ -597,9 +788,11 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
             sku: v.sku,
             colorId: v.colorId || undefined,
             sizeId: v.sizeId || undefined,
+            modelo: v.modelo?.trim() || null,
             estampado: v.estampado || undefined,
             price: Number(v.price),
-            oldPrice: v.oldPrice ? Number(v.oldPrice) : undefined,
+            oldPrice: v.oldPrice ? Number(v.oldPrice) : null,
+            distributorPrice: v.distributorPrice !== null && v.distributorPrice !== undefined && String(v.distributorPrice) !== "" ? Number(v.distributorPrice) : null,
             stock: Number(v.stock),
             sectionIds: v.sectionIds,
             productImageId: imageIds[0],
@@ -610,6 +803,7 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
       } else {
         const createResult = await createProduct({
           ...form,
+          material: form.material.trim() || undefined,
           brandId: form.brandId || undefined,
           linea: form.linea as any,
           weight: form.weight ? Number(form.weight) : undefined,
@@ -634,9 +828,11 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
             sku: v.sku,
             colorId: v.colorId || undefined,
             sizeId: v.sizeId || undefined,
+            modelo: v.modelo?.trim() || null,
             estampado: v.estampado || undefined,
             price: Number(v.price),
-            oldPrice: v.oldPrice ? Number(v.oldPrice) : undefined,
+            oldPrice: v.oldPrice ? Number(v.oldPrice) : null,
+            distributorPrice: v.distributorPrice !== null && v.distributorPrice !== undefined && String(v.distributorPrice) !== "" ? Number(v.distributorPrice) : null,
             stock: Number(v.stock),
             sectionIds: v.sectionIds,
             productImageId: imageIds[0],
@@ -703,11 +899,10 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                     const usingVars = variantLabelsForImage(key);
                     const variant = variants[galleryOpenForVariant];
                     const isSelected = !!variant?.imageKeys.some(k => k === img.id || k === img._key);
+                    const isPrimary = variant?.imageKeys[0] === img.id || variant?.imageKeys[0] === img._key;
                     return (
-                      <button
+                      <div
                         key={key}
-                        type="button"
-                        onClick={() => selectExistingImage(galleryOpenForVariant, key)}
                         className={cn(
                           "relative group border-2 rounded-xl overflow-hidden bg-gray-50 flex flex-col text-left transition-all",
                           isSelected
@@ -715,10 +910,19 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                             : "border-gray-100 hover:border-primary/50 hover:-translate-y-0.5"
                         )}
                       >
-                        <div className="relative aspect-square w-full">
+                        <button
+                          type="button"
+                          onClick={() => selectExistingImage(galleryOpenForVariant, key)}
+                          className="relative aspect-square w-full text-left"
+                        >
                           <Image src={img.url} alt={img.alt || `Imagen ${idx + 1}`} fill className="object-cover" sizes="140px" />
+                          {isPrimary && (
+                            <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-primary text-white rounded text-[9px] font-black leading-none shadow z-10">
+                              3D / #1
+                            </span>
+                          )}
                           {isSelected && (
-                            <div className="absolute inset-0 bg-primary/25 flex items-center justify-center">
+                            <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                               <div className="bg-primary text-white rounded-full p-1.5 shadow-md">
                                 <Save size={14} />
                               </div>
@@ -729,14 +933,75 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                               {usingVars.length} var.
                             </div>
                           )}
+                        </button>
+                        <div className="p-1.5 bg-white border-t border-gray-100">
+                          <select
+                            value={img.alt || ""}
+                            onChange={(e) => updateImageViewLabel(key, e.target.value)}
+                            className="w-full text-[10px] font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded px-1.5 py-1 outline-none"
+                            title="Tipo de vista"
+                          >
+                            <option value="">Sin etiqueta</option>
+                            <option value="Vista 3D Diagonal">Vista 3D Diagonal</option>
+                            <option value="Vista 3D Frente">Vista 3D Frente</option>
+                            <option value="Vista 1">Vista 1</option>
+                            <option value="Vista 2">Vista 2</option>
+                            <option value="Vista Modelo">Vista Modelo</option>
+                          </select>
                         </div>
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {urlModalForVariant !== null && (
+        <div className="fixed inset-0 z-[115] flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
+          <form onSubmit={handleAddImageByUrl} className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 className="font-heading text-base font-bold text-gray-900">Agregar imagen por URL</h3>
+              <button type="button" onClick={() => setUrlModalForVariant(null)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400">
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">URL de la imagen *</label>
+                <input
+                  type="text"
+                  value={imageUrlInput}
+                  onChange={(e) => setImageUrlInput(e.target.value)}
+                  placeholder="https://..."
+                  className="input h-10 text-xs w-full"
+                  autoFocus
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Tipo de vista</label>
+                <select
+                  value={imageViewLabel}
+                  onChange={(e) => setImageViewLabel(e.target.value)}
+                  className="input h-10 text-xs w-full"
+                >
+                  <option value="Vista 3D Diagonal">Vista 3D Diagonal (Portada #1)</option>
+                  <option value="Vista 3D Frente">Vista 3D Frente (Portada #1)</option>
+                  <option value="Vista 1">Vista 1</option>
+                  <option value="Vista 2">Vista 2</option>
+                  <option value="Vista Modelo">Vista Modelo</option>
+                </select>
+              </div>
+              <p className="text-[11px] text-gray-400">Si eliges una vista 3D, se colocará automáticamente como portada (#1) de la variante.</p>
+            </div>
+            <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+              <button type="button" onClick={() => setUrlModalForVariant(null)} className="btn-secondary text-xs px-3 py-2">Cancelar</button>
+              <button type="submit" className="btn-primary text-xs px-4 py-2">Agregar imagen</button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -787,8 +1052,8 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
               </div>
             </div>
 
-            {/* Fila 2: 3 columnas (-  -  -) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+            {/* Fila 2: 2 columnas (Marca - Peso) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
               {/* Columna 1: Marca */}
               <div className="relative">
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">Marca</label>
@@ -862,18 +1127,7 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                 {showBrandList && <div className="fixed inset-0 z-40" onClick={() => setShowBrandList(false)} />}
               </div>
 
-              {/* Columna 2: Modelo */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Modelo</label>
-                <input
-                  value={form.modelo}
-                  onChange={update("modelo")}
-                  className="input h-10 text-xs w-full"
-                  placeholder="Ej: M123, Modelo X..."
-                />
-              </div>
-
-              {/* Columna 3: Peso (kg) */}
+              {/* Columna 2: Peso (kg) */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">Peso (kg)</label>
                 <input
@@ -956,8 +1210,23 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                       {/* SKU */}
                       <div className="flex items-center gap-2">
                         <div className="w-20 flex-shrink-0 text-[11px] font-bold text-gray-500 uppercase tracking-wider pl-1">SKU</div>
-                        <div className="flex-1 min-w-0">
-                          <input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="SKU *" className="input text-[11px] h-9 px-2 w-full" title="SKU" />
+                        <div className="flex-1 min-w-0 flex gap-1">
+                          <input
+                            data-variant-field={`${i}-sku`}
+                            value={v.sku}
+                            onChange={(e) => updateVariant(i, "sku", e.target.value)}
+                            placeholder="SKU *"
+                            className={cn("input text-[11px] h-9 px-2 flex-1 min-w-0", invalidField === `${i}-sku` && "border-red-500 ring-2 ring-red-200")}
+                            title="SKU"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => regenerateVariantSku(i)}
+                            className="btn-secondary h-9 px-2 flex items-center justify-center flex-shrink-0"
+                            title="Regenerar SKU (Código-Modelo-Estampado-Color-Talla)"
+                          >
+                            <RefreshCw size={12} />
+                          </button>
                         </div>
                       </div>
 
@@ -1017,14 +1286,13 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                           <div className="w-16 flex-shrink-0 text-[11px] font-bold text-gray-500 uppercase tracking-wider pl-1">Precio</div>
                           <div className="flex-1 min-w-0">
                             <input
-                              type="number"
-                              value={v.price || ""}
-                              onChange={(e) => updateVariant(i, "price", e.target.value ? Number(e.target.value) : 0)}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              onKeyDown={(e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault(); }}
-                              className="input text-[11px] h-9 px-2 w-full"
-                              min={0}
-                              step={0.01}
+                              type="text"
+                              inputMode="decimal"
+                              data-variant-field={`${i}-price`}
+                              value={getPriceValue(i, "price", v.price)}
+                              onChange={(e) => handlePriceChange(i, "price", e.target.value)}
+                              onBlur={() => handlePriceBlur(i, "price")}
+                              className={cn("input text-[11px] h-9 px-2 w-full", invalidField === `${i}-price` && "border-red-500 ring-2 ring-red-200")}
                               placeholder="Precio"
                               title="Precio"
                             />
@@ -1034,18 +1302,43 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                           <div className="w-16 flex-shrink-0 text-[11px] font-bold text-red-500 uppercase tracking-wider pl-1">Oferta</div>
                           <div className="flex-1 min-w-0">
                             <input
-                              type="number"
-                              value={v.oldPrice ?? ""}
-                              onChange={(e) => updateVariant(i, "oldPrice", e.target.value || null)}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              onKeyDown={(e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault(); }}
-                              className="input text-[11px] h-9 px-2 text-red-600 placeholder:text-red-300 w-full"
-                              min={0}
-                              step={0.01}
+                              type="text"
+                              inputMode="decimal"
+                              data-variant-field={`${i}-oldPrice`}
+                              value={getPriceValue(i, "oldPrice", v.oldPrice)}
+                              onChange={(e) => handlePriceChange(i, "oldPrice", e.target.value)}
+                              onBlur={() => handlePriceBlur(i, "oldPrice")}
+                              className={cn("input text-[11px] h-9 px-2 text-red-600 placeholder:text-red-300 w-full", invalidField === `${i}-oldPrice` && "border-red-500 ring-2 ring-red-200")}
                               placeholder="Oferta"
                               title="Oferta"
                             />
                           </div>
+                        </div>
+                      </div>
+
+                      {/* Precio Distribuidor */}
+                      <div className="flex items-center gap-2">
+                        <div className="w-20 flex-shrink-0 text-[11px] font-bold text-primary uppercase tracking-wider pl-1">P. Distrib.</div>
+                        <div className="flex-1 min-w-0">
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            data-variant-field={`${i}-distributorPrice`}
+                            value={getPriceValue(i, "distributorPrice", v.distributorPrice)}
+                            onChange={(e) => handlePriceChange(i, "distributorPrice", e.target.value)}
+                            onBlur={() => handlePriceBlur(i, "distributorPrice")}
+                            className={cn("input text-[11px] h-9 px-2 text-primary placeholder:text-primary/40 w-full", invalidField === `${i}-distributorPrice` && "border-red-500 ring-2 ring-red-200")}
+                            placeholder="Distribuidor"
+                            title="Precio Distribuidor"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Modelo */}
+                      <div className="flex items-center gap-2">
+                        <div className="w-20 flex-shrink-0 text-[11px] font-bold text-gray-500 uppercase tracking-wider pl-1">Modelo</div>
+                        <div className="flex-1 min-w-0">
+                          <input value={v.modelo ?? ""} onChange={(e) => updateVariant(i, "modelo", e.target.value || null)} placeholder="Ej: Tirantes cruzados" className="input text-[11px] h-9 px-2 w-full" title="Modelo" />
                         </div>
                       </div>
 
@@ -1137,11 +1430,31 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                                 <div key={ik} className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white group/vimg shadow-2xs">
                                   <Image
                                     src={img.url}
-                                    alt={v.sku || `img-${idx}`}
+                                    alt={img.alt || v.sku || `img-${idx}`}
                                     fill
                                     className="object-cover cursor-pointer hover:scale-105 transition-transform"
+                                    title={img.alt || undefined}
                                     onClick={() => setPreviewImageUrl(img.url)}
                                   />
+                                  {idx === 0 ? (
+                                    <span className="absolute top-1 left-1 px-1 py-0.5 bg-primary text-white rounded text-[8px] font-black leading-none shadow z-10">
+                                      3D/#1
+                                    </span>
+                                  ) : (
+                                    k && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setPrimaryVariantImage(i, k);
+                                        }}
+                                        className="absolute top-1 left-1 p-1 bg-amber-500/90 hover:bg-amber-600 text-white rounded opacity-0 group-hover/vimg:opacity-100 transition-opacity shadow z-10"
+                                        title="Marcar como Principal (3D / #1)"
+                                      >
+                                        <Star size={10} />
+                                      </button>
+                                    )
+                                  )}
                                   <button
                                     type="button"
                                     onClick={(e) => {
@@ -1156,10 +1469,15 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                               );
                             })}
                           </div>
-                          <div className="grid grid-cols-2 gap-1">
+                          <div className="grid grid-cols-3 gap-1">
                             <button type="button" onClick={() => openUploadForVariant(i)} disabled={uploading}
                               className="text-[11px] px-2 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-1 font-medium">
                               {uploading ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />} Subir
+                            </button>
+                            <button type="button" onClick={() => setUrlModalForVariant(i)}
+                              className="text-[11px] px-2 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-1 font-medium"
+                              title="Pegar URL de imagen">
+                              <Link2 size={11} /> URL
                             </button>
                             <button type="button" onClick={() => setGalleryOpenForVariant(i)}
                               className="text-[11px] px-2 py-1.5 rounded-lg bg-light/30 border border-light hover:bg-light/60 text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap">
@@ -1178,21 +1496,38 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
 
                     {/* ====== LAYOUT DESKTOP (md+) ====== */}
                     <div className="hidden md:block overflow-x-auto">
-                      <div className="min-w-[980px]">
-                        <div className="grid grid-cols-[minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(70px,0.75fr)_minmax(75px,0.75fr)_minmax(75px,0.75fr)_minmax(85px,0.85fr)_minmax(65px,0.65fr)_minmax(120px,1.2fr)_minmax(180px,1.8fr)] gap-2 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider px-1">
+                      <div className="min-w-[1160px]">
+                        <div className="grid grid-cols-[minmax(95px,1fr)_minmax(110px,1.2fr)_minmax(65px,0.7fr)_minmax(72px,0.75fr)_minmax(72px,0.75fr)_minmax(80px,0.8fr)_minmax(95px,0.95fr)_minmax(85px,0.85fr)_minmax(60px,0.6fr)_minmax(115px,1.15fr)_minmax(175px,1.7fr)] gap-2 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider px-1">
                           <div className="pl-1">SKU</div>
                           <div className="pl-1">Color</div>
                           <div className="pl-1">Talla</div>
                           <div className="pl-1">Precio</div>
                           <div className="pl-1 text-red-500">Oferta</div>
+                          <div className="pl-1 text-primary">P. Distribuidor</div>
+                          <div className="pl-1">Modelo</div>
                           <div className="pl-1">Estampado</div>
                           <div className="pl-1">Stock</div>
                           <div className="pl-1">Secciones</div>
                           <div className="pl-1">Imágenes</div>
                         </div>
-                        <div className="grid grid-cols-[minmax(90px,1fr)_minmax(110px,1.2fr)_minmax(70px,0.75fr)_minmax(75px,0.75fr)_minmax(75px,0.75fr)_minmax(85px,0.85fr)_minmax(65px,0.65fr)_minmax(120px,1.2fr)_minmax(180px,1.8fr)] gap-2 items-start">
-                          <div className="min-w-0">
-                            <input value={v.sku} onChange={(e) => updateVariant(i, "sku", e.target.value)} placeholder="SKU *" className="input text-[11px] h-9 px-2 w-full" title="SKU" />
+                        <div className="grid grid-cols-[minmax(95px,1fr)_minmax(110px,1.2fr)_minmax(65px,0.7fr)_minmax(72px,0.75fr)_minmax(72px,0.75fr)_minmax(80px,0.8fr)_minmax(95px,0.95fr)_minmax(85px,0.85fr)_minmax(60px,0.6fr)_minmax(115px,1.15fr)_minmax(175px,1.7fr)] gap-2 items-start">
+                          <div className="min-w-0 flex gap-1">
+                            <input
+                              data-variant-field={`${i}-sku`}
+                              value={v.sku}
+                              onChange={(e) => updateVariant(i, "sku", e.target.value)}
+                              placeholder="SKU *"
+                              className={cn("input text-[11px] h-9 px-2 flex-1 min-w-0", invalidField === `${i}-sku` && "border-red-500 ring-2 ring-red-200")}
+                              title="SKU"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => regenerateVariantSku(i)}
+                              className="btn-secondary h-9 px-1.5 flex items-center justify-center flex-shrink-0"
+                              title="Regenerar SKU (Código-Modelo-Estampado-Color-Talla)"
+                            >
+                              <RefreshCw size={12} />
+                            </button>
                           </div>
                           <div className="min-w-0">
                             <div className="flex gap-1 h-9 w-full">
@@ -1230,31 +1565,46 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                           </div>
                           <div className="min-w-0">
                             <input
-                              type="number"
-                              value={v.price || ""}
-                              onChange={(e) => updateVariant(i, "price", e.target.value ? Number(e.target.value) : 0)}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              onKeyDown={(e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault(); }}
-                              className="input text-[11px] h-9 px-2 w-full"
-                              min={0}
-                              step={0.01}
+                              type="text"
+                              inputMode="decimal"
+                              data-variant-field={`${i}-price`}
+                              value={getPriceValue(i, "price", v.price)}
+                              onChange={(e) => handlePriceChange(i, "price", e.target.value)}
+                              onBlur={() => handlePriceBlur(i, "price")}
+                              className={cn("input text-[11px] h-9 px-2 w-full", invalidField === `${i}-price` && "border-red-500 ring-2 ring-red-200")}
                               placeholder="Precio"
                               title="Precio"
                             />
                           </div>
                           <div className="min-w-0">
                             <input
-                              type="number"
-                              value={v.oldPrice ?? ""}
-                              onChange={(e) => updateVariant(i, "oldPrice", e.target.value || null)}
-                              onWheel={(e) => e.currentTarget.blur()}
-                              onKeyDown={(e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault(); }}
-                              className="input text-[11px] h-9 px-2 text-red-600 placeholder:text-red-300 w-full"
-                              min={0}
-                              step={0.01}
+                              type="text"
+                              inputMode="decimal"
+                              data-variant-field={`${i}-oldPrice`}
+                              value={getPriceValue(i, "oldPrice", v.oldPrice)}
+                              onChange={(e) => handlePriceChange(i, "oldPrice", e.target.value)}
+                              onBlur={() => handlePriceBlur(i, "oldPrice")}
+                              className={cn("input text-[11px] h-9 px-2 text-red-600 placeholder:text-red-300 w-full", invalidField === `${i}-oldPrice` && "border-red-500 ring-2 ring-red-200")}
                               placeholder="Oferta"
                               title="Oferta"
                             />
+                          </div>
+                          <div className="min-w-0">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              data-variant-field={`${i}-distributorPrice`}
+                              value={getPriceValue(i, "distributorPrice", v.distributorPrice)}
+                              onChange={(e) => handlePriceChange(i, "distributorPrice", e.target.value)}
+                              onBlur={() => handlePriceBlur(i, "distributorPrice")}
+                              className={cn("input text-[11px] h-9 px-2 text-primary placeholder:text-primary/40 w-full", invalidField === `${i}-distributorPrice` && "border-red-500 ring-2 ring-red-200")}
+                              placeholder="Distribuidor"
+                              title="Precio Distribuidor"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <input value={v.modelo ?? ""} onChange={(e) => updateVariant(i, "modelo", e.target.value || null)}
+                              placeholder="Modelo" className="input text-[11px] h-9 px-2 w-full" title="Modelo" />
                           </div>
                           <div className="min-w-0">
                             <input value={v.estampado ?? ""} onChange={(e) => updateVariant(i, "estampado", e.target.value || null)}
@@ -1334,11 +1684,31 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                                     <div key={ik} className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white group/vimg shadow-2xs">
                                       <Image
                                         src={img.url}
-                                        alt={v.sku || `img-${idx}`}
+                                        alt={img.alt || v.sku || `img-${idx}`}
                                         fill
                                         className="object-cover cursor-pointer hover:scale-105 transition-transform"
+                                        title={img.alt || undefined}
                                         onClick={() => setPreviewImageUrl(img.url)}
                                       />
+                                      {idx === 0 ? (
+                                        <span className="absolute top-1 left-1 px-1 py-0.5 bg-primary text-white rounded text-[8px] font-black leading-none shadow z-10">
+                                          3D/#1
+                                        </span>
+                                      ) : (
+                                        k && (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setPrimaryVariantImage(i, k);
+                                            }}
+                                            className="absolute top-1 left-1 p-1 bg-amber-500/90 hover:bg-amber-600 text-white rounded opacity-0 group-hover/vimg:opacity-100 transition-opacity shadow z-10"
+                                            title="Marcar como Principal (3D / #1)"
+                                          >
+                                            <Star size={10} />
+                                          </button>
+                                        )
+                                      )}
                                       <button
                                         type="button"
                                         onClick={(e) => {
@@ -1354,13 +1724,18 @@ export function ProductForm({ categories, colors: initialColors, sizes, brands: 
                                   );
                                 })}
                               </div>
-                              <div className="grid grid-cols-2 gap-1.5 w-full min-w-0">
+                              <div className="grid grid-cols-3 gap-1 w-full min-w-0">
                                 <button type="button" onClick={() => openUploadForVariant(i)} disabled={uploading}
-                                  className="text-[11px] px-2 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap min-w-0">
+                                  className="text-[11px] px-1.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap min-w-0">
                                   {uploading ? <Loader2 size={11} className="animate-spin" /> : <Upload size={11} />} Subir
                                 </button>
+                                <button type="button" onClick={() => setUrlModalForVariant(i)}
+                                  className="text-[11px] px-1.5 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 hover:border-primary/40 hover:text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap min-w-0"
+                                  title="Pegar URL de imagen">
+                                  <Link2 size={11} /> URL
+                                </button>
                                 <button type="button" onClick={() => setGalleryOpenForVariant(i)}
-                                  className="text-[11px] px-2 py-1.5 rounded-lg bg-light/30 border border-light hover:bg-light/60 text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap min-w-0"
+                                  className="text-[11px] px-1.5 py-1.5 rounded-lg bg-light/30 border border-light hover:bg-light/60 text-primary transition-colors flex items-center justify-center gap-1 font-medium whitespace-nowrap min-w-0"
                                   title="Usar imagen existente (puedes seleccionar varias)">
                                   <GalleryHorizontalEnd size={11} className="flex-shrink-0" />
                                   <span>Galería</span>

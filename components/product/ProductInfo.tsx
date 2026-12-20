@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { ShoppingCart, Minus, Plus, AlertCircle } from "lucide-react";
 import { PriceDisplay } from "@/components/store/price-display";
-import { cn } from "@/lib/utils";
+import { cn, getEffectiveVariantPrice } from "@/lib/utils";
 import { useCart } from "@/hooks/useCart";
 import type { ProductDetail, ProductVariant } from "@/types";
 
@@ -17,6 +18,9 @@ interface InfoProps {
 
 export function ProductInfo({ product, selectedVariant, onVariantChange, resetGallery, hideHeader }: InfoProps) {
   const { addItem } = useCart();
+  const { data: session } = useSession();
+  const userRole = (session?.user as { role?: string } | undefined)?.role;
+  const effectivePrice = selectedVariant ? getEffectiveVariantPrice(selectedVariant, userRole) : null;
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -52,7 +56,16 @@ export function ProductInfo({ product, selectedVariant, onVariantChange, resetGa
           <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 leading-none tracking-tight uppercase">
             {product.title}
           </h1>
-          {selectedVariant && <PriceDisplay price={selectedVariant.price} oldPrice={selectedVariant.oldPrice} size="lg" />}
+          {effectivePrice && (
+            <div className="flex flex-wrap items-center gap-3">
+              <PriceDisplay price={effectivePrice.price} oldPrice={effectivePrice.oldPrice} size="lg" />
+              {effectivePrice.isDistributorPrice && (
+                <span className="px-2.5 py-1 rounded-full bg-teal-100 text-teal-700 text-[11px] font-black uppercase tracking-wider">
+                  Precio Distribuidor
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -169,7 +182,7 @@ export function ProductInfo({ product, selectedVariant, onVariantChange, resetGa
                 size: selectedVariant.size?.label || null,
                 estampado: (selectedVariant as any).estampado ?? selectedVariant.diseno ?? null,
                 diseno: (selectedVariant as any).estampado ?? selectedVariant.diseno ?? null,
-                price: selectedVariant.price,
+                price: effectivePrice?.price ?? selectedVariant.price,
                 quantity,
                 stock,
               });

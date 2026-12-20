@@ -24,7 +24,7 @@ interface DBAddress {
 interface Props {
     activeTab: string;
     activeSubtab: string;
-    userData: { firstName: string; lastName: string; email: string };
+    userData: { firstName: string; lastName: string; email: string; phone?: string };
     orders: any[];
     initialAddresses: DBAddress[]; // Nueva propiedad conectada a la base de datos
 }
@@ -81,7 +81,7 @@ export function AccountTabs({ activeTab, activeSubtab, userData, orders, initial
 
                         {/* Pasamos las direcciones del SSR al componente de cliente */}
                         {activeSubtab === "direcciones" && (
-                            <AddressesView initialAddresses={initialAddresses} />
+                            <AddressesView initialAddresses={initialAddresses} userData={userData} />
                         )}
                     </div>
                 </div>

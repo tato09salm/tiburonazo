@@ -123,11 +123,12 @@ export function SaleForm({ stores, vendedores, currentUserId }: { stores: Store[
 
     const variantImage = variant.product.images.find((img: any) => img.colorId === variant.colorId) || variant.product.images[0];
     
+    const hasOffer = Boolean(variant.oldPrice && variant.oldPrice > 0 && variant.oldPrice < variant.price);
     const newItem: SaleItem = {
       variantId: variant.id,
       quantity: 1,
-      price: variant.price,
-      oldPrice: variant.oldPrice,
+      price: hasOffer ? variant.oldPrice! : variant.price,
+      oldPrice: hasOffer ? variant.price : null,
       productTitle: variant.product.title,
       sku: variant.sku,
       colorName: variant.color?.name,

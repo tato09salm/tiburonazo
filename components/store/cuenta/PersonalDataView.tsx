@@ -3,14 +3,16 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { updateProfile } from "@/actions/account.actions";
-import { Loader2, Edit2, X, CheckCircle2 } from "lucide-react";
+import { Loader2, Edit2, X, CheckCircle2, Lock } from "lucide-react";
 
 interface Props {
-    userData: { firstName: string; lastName: string; email: string };
+    userData: { firstName: string; lastName: string; email: string; phone?: string };
 }
 
 export function PersonalDataView({ userData }: Props) {
+    const router = useRouter();
     const { data: session, update } = useSession();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -22,17 +24,22 @@ export function PersonalDataView({ userData }: Props) {
         firstName: session?.user?.firstName || userData.firstName,
         lastName: session?.user?.lastName || userData.lastName,
         email: session?.user?.email || userData.email,
+        phone: userData.phone || "",
     };
 
-    const { register, handleSubmit, formState: { errors }, reset } = useForm({
-        values: currentFields, // Se sincroniza dinámicamente si la sesión cambia
+    const { register, handleSubmit, formState: { errors } } = useForm({
+        values: currentFields,
     });
 
-    const onSubmit = async (data: typeof userData) => {
+    const onSubmit = async (data: typeof currentFields) => {
         setLoading(true);
         setError("");
         try {
-            await updateProfile(data);
+            await updateProfile({
+                firstName: data.firstName,
+                lastName: data.lastName,
+                phone: data.phone,
+            });
 
             // Sincroniza el cliente de NextAuth con la base de datos de manera inmediata
             await update({
@@ -40,10 +47,10 @@ export function PersonalDataView({ userData }: Props) {
                     ...session?.user,
                     firstName: data.firstName,
                     lastName: data.lastName,
-                    email: data.email
                 }
             });
 
+            router.refresh();
             setSuccess(true);
             setTimeout(() => {
                 setSuccess(false);
@@ -71,7 +78,7 @@ export function PersonalDataView({ userData }: Props) {
                 </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 bg-gray-50/60 rounded-2xl border border-gray-100">
                     <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Nombre Completo</span>
                     <p className="font-semibold text-gray-800 mt-0.5">
@@ -81,7 +88,14 @@ export function PersonalDataView({ userData }: Props) {
 
                 <div className="p-4 bg-gray-50/60 rounded-2xl border border-gray-100">
                     <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Correo Electrónico</span>
-                    <p className="font-semibold text-gray-800 mt-0.5">{currentFields.email}</p>
+                    <p className="font-semibold text-gray-800 mt-0.5 truncate" title={currentFields.email}>{currentFields.email}</p>
+                </div>
+
+                <div className="p-4 bg-gray-50/60 rounded-2xl border border-gray-100">
+                    <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Teléfono</span>
+                    <p className="font-semibold text-gray-800 mt-0.5">
+                        {currentFields.phone || "No registrado"}
+                    </p>
                 </div>
             </div>
 
@@ -117,9 +131,25 @@ export function PersonalDataView({ userData }: Props) {
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Correo Electrónico *</label>
-                                    <input {...register("email", { required: "Este campo es requerido" })} type="email" className="input text-xs" />
-                                    {errors.email && <p className="text-[10px] text-red-500 mt-1">{errors.email.message}</p>}
+                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Teléfono</label>
+                                    <input {...register("phone")} className="input text-xs" placeholder="Ej: 987654321" />
+                                </div>
+
+                                <div>
+                                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-gray-500 mb-1">
+                                        <Lock size={11} className="text-gray-400" />
+                                        Correo Electrónico
+                                    </label>
+                                    <input
+                                        value={currentFields.email}
+                                        disabled
+                                        readOnly
+                                        type="email"
+                                        className="input text-xs bg-gray-100 text-gray-500 cursor-not-allowed"
+                                    />
+                                    <p className="text-[10px] text-gray-400 mt-1">
+                                        El correo vinculado a tu cuenta no se puede modificar.
+                                    </p>
                                 </div>
 
                                 {error && <p className="text-xs text-red-500 font-medium">{error}</p>}

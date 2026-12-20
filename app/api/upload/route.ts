@@ -17,7 +17,8 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File;
-    const folder = (formData.get("folder") as string) || "products";
+    const rawFolder = (formData.get("folder") as string) || "products";
+    const folder = rawFolder.replace(/[^a-zA-Z0-9_-]/g, "") || "products";
     if (!file) return NextResponse.json({ error: "No se encontró archivo" }, { status: 400 });
 
     const bytes = await file.arrayBuffer();

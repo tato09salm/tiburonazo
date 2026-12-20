@@ -11,8 +11,10 @@ interface Variant {
   sku: string;
   price: number;
   oldPrice: number | null;
+  distributorPrice?: number | null;
   stock: number;
   isActive: boolean;
+  modelo?: string | null;
   estampado?: string | null;
   diseno?: string | null;
   color?: { name: string; hex: string | null } | null;
@@ -199,10 +201,12 @@ export function ProductVariantsModal({ product, onClose }: ModalProps) {
               <tr>
                 <th className="py-3 px-2 text-center w-12">IMG</th>
                 <th className="py-3 px-3">SKU</th>
+                <th className="py-3 px-3">Modelo</th>
                 <th className="py-3 px-3">Color</th>
                 <th className="py-3 px-3">Talla</th>
                 <th className="py-3 px-3 text-right">Precio</th>
                 <th className="py-3 px-3 text-right text-red-500">Oferta</th>
+                <th className="py-3 px-3 text-right text-primary">Distribuidor</th>
                 <th className="py-3 px-3 text-right">Stock</th>
                 <th className="py-3 px-4 text-center">Estado</th>
               </tr>
@@ -210,7 +214,7 @@ export function ProductVariantsModal({ product, onClose }: ModalProps) {
             <tbody className="divide-y divide-gray-50">
               {filteredVariants.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-gray-400 font-medium italic">
+                  <td colSpan={10} className="py-8 text-center text-gray-400 font-medium italic">
                     No se encontraron variantes con los filtros activos.
                   </td>
                 </tr>
@@ -235,6 +239,7 @@ export function ProductVariantsModal({ product, onClose }: ModalProps) {
                         </div>
                       </td>
                       <td className="py-2.5 px-3 font-mono font-medium text-gray-700">{v.sku}</td>
+                      <td className="py-2.5 px-3 text-gray-600">{v.modelo || "—"}</td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
                           {v.color?.hex && (
@@ -250,6 +255,9 @@ export function ProductVariantsModal({ product, onClose }: ModalProps) {
                       <td className="py-2.5 px-3 text-right font-bold text-gray-800">{formatPrice(v.price)}</td>
                       <td className="py-2.5 px-3 text-right font-bold text-red-500">
                         {v.oldPrice ? formatPrice(v.oldPrice) : "—"}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-bold text-primary">
+                        {v.distributorPrice ? formatPrice(v.distributorPrice) : "—"}
                       </td>
                       <td className="py-2.5 px-3 text-right font-black text-gray-800">{v.stock}</td>
                       <td className="py-2.5 px-4 text-center">{getStatusIndicator(v.stock)}</td>

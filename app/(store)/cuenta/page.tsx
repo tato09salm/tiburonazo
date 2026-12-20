@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { getMyOrders } from "@/actions/order.actions";
 import { getMyAddresses } from "@/actions/address.actions"; // Importamos la nueva acción
 import { redirect } from "next/navigation";
@@ -14,16 +15,23 @@ export default async function AccountPage({ searchParams }: Props) {
   if (!session) redirect("/login");
 
   const sp = await searchParams;
-  const orders = await getMyOrders();
-  const initialAddresses = await getMyAddresses(); // Traemos las direcciones de la BD
+  const [orders, initialAddresses, dbUser] = await Promise.all([
+    getMyOrders(),
+    getMyAddresses(),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { firstName: true, lastName: true, phone: true },
+    }),
+  ]);
 
   const activeTab = sp.tab || "cuenta";
   const activeSubtab = sp.subtab || "datos";
 
   const initialUserData = {
-    firstName: session.user?.firstName || "",
-    lastName: session.user?.lastName || "",
+    firstName: dbUser?.firstName || session.user?.firstName || "",
+    lastName: dbUser?.lastName || session.user?.lastName || "",
     email: session.user?.email || "",
+    phone: dbUser?.phone || "",
   };
 
   return (

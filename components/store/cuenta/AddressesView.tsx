@@ -22,13 +22,15 @@ interface DBAddress {
 
 interface Props {
     initialAddresses: DBAddress[];
+    userData?: { firstName: string; lastName: string; phone?: string };
 }
 
-export function AddressesView({ initialAddresses }: Props) {
+export function AddressesView({ initialAddresses, userData }: Props) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingAddress, setEditingAddress] = useState<DBAddress | null>(null);
+    const [usePersonalData, setUsePersonalData] = useState(true);
 
     // Formulario Interno Desestructurado e Independiente
     const [firstName, setFirstName] = useState("");
@@ -74,17 +76,36 @@ export function AddressesView({ initialAddresses }: Props) {
             setDept(addr.ubigeo.substring(0, 2));
             setProv(addr.ubigeo.substring(0, 4));
             setDist(addr.ubigeo);
+            const matchesUser =
+                !!userData &&
+                addr.firstName === (userData.firstName || "") &&
+                addr.lastName === (userData.lastName || "") &&
+                (!userData.phone || addr.phone === userData.phone);
+            setUsePersonalData(matchesUser);
         } else {
             setEditingAddress(null);
-            // COMPLETA LIMPIEZA: No hereda ningún dato ni del usuario ni de estados pasados
-            setFirstName("");
-            setLastName("");
-            setPhone("");
+            setUsePersonalData(true);
+            setFirstName(userData?.firstName || "");
+            setLastName(userData?.lastName || "");
+            setPhone(userData?.phone || "");
             setAddressLine("");
             setReference("");
             setDept(""); setProv(""); setDist("");
         }
         setIsModalOpen(true);
+    };
+
+    const handleTogglePersonalData = (checked: boolean) => {
+        setUsePersonalData(checked);
+        if (checked) {
+            setFirstName(userData?.firstName || "");
+            setLastName(userData?.lastName || "");
+            setPhone(userData?.phone || "");
+        } else {
+            setFirstName("");
+            setLastName("");
+            setPhone("");
+        }
     };
 
     const handleSave = async (e: React.FormEvent) => {
@@ -203,35 +224,60 @@ export function AddressesView({ initialAddresses }: Props) {
                             </button>
                         </div>
 
-                        <form onSubmit={handleSave} className="p-6 space-y-4 overflow-y-auto">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Nombres del Destinatario *</label>
-                                    <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input text-xs" placeholder="Ej: Juan" />
+                        <form onSubmit={handleSave} className="p-6 space-y-5 overflow-y-auto">
+                            {/* Bloque 1: Ubicación de entrega */}
+                            <div className="space-y-3.5">
+                                <p className="text-[11px] font-black uppercase tracking-wider text-primary">
+                                    1. Ubicación de entrega
+                                </p>
+
+                                <div className="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl">
+                                    <UbigeoSelects dept={dept} prov={prov} dist={dist} onChange={handleUbigeoChange} />
                                 </div>
+
                                 <div>
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Apellidos del Destinatario *</label>
-                                    <input required value={lastName} onChange={(e) => setLastName(e.target.value)} className="input text-xs" placeholder="Ej: Pérez" />
+                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Dirección Completa *</label>
+                                    <input required value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="input text-xs" placeholder="Ej: Av. Benavides 456" />
+                                </div>
+
+                                <div>
+                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Referencia Adicional</label>
+                                    <input value={reference} onChange={(e) => setReference(e.target.value)} className="input text-xs" placeholder="Ej: Portón verde, frente al parque" />
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-[11px] font-bold text-gray-500 mb-1">Teléfono de Contacto *</label>
-                                <input required value={phone} onChange={(e) => setPhone(e.target.value)} className="input text-xs" placeholder="Ej: 987654321" />
-                            </div>
+                            {/* Bloque 2: Receptor del pedido */}
+                            <div className="space-y-3.5 pt-4 border-t border-gray-100">
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <p className="text-[11px] font-black uppercase tracking-wider text-primary">
+                                        2. ¿Quién recibe el pedido?
+                                    </p>
+                                    <label className="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-gray-700">
+                                        <input
+                                            type="checkbox"
+                                            checked={usePersonalData}
+                                            onChange={(e) => handleTogglePersonalData(e.target.checked)}
+                                            className="accent-[#11ABC4] w-4 h-4 rounded cursor-pointer"
+                                        />
+                                        Usar mis datos personales
+                                    </label>
+                                </div>
 
-                            <div>
-                                <label className="block text-[11px] font-bold text-gray-500 mb-1">Dirección Completa *</label>
-                                <input required value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className="input text-xs" placeholder="Ej: Av. Benavides 456" />
-                            </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-500 mb-1">Nombres del Destinatario *</label>
+                                        <input required value={firstName} onChange={(e) => { setUsePersonalData(false); setFirstName(e.target.value); }} className="input text-xs" placeholder="Ej: Juan" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold text-gray-500 mb-1">Apellidos del Destinatario *</label>
+                                        <input required value={lastName} onChange={(e) => { setUsePersonalData(false); setLastName(e.target.value); }} className="input text-xs" placeholder="Ej: Pérez" />
+                                    </div>
+                                </div>
 
-                            <div>
-                                <label className="block text-[11px] font-bold text-gray-500 mb-1">Referencia Adicional</label>
-                                <input value={reference} onChange={(e) => setReference(e.target.value)} className="input text-xs" placeholder="Ej: Portón verde, frente al parque" />
-                            </div>
-
-                            <div className="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl">
-                                <UbigeoSelects dept={dept} prov={prov} dist={dist} onChange={handleUbigeoChange} />
+                                <div>
+                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">Teléfono de Contacto *</label>
+                                    <input required value={phone} onChange={(e) => setPhone(e.target.value)} className="input text-xs" placeholder="Ej: 987654321" />
+                                </div>
                             </div>
 
                             <div className="flex gap-2 justify-end pt-4 border-t border-gray-100">

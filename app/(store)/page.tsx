@@ -7,6 +7,8 @@ import { HeroSlider } from "@/components/hero/HeroSlider";
 import Link from "next/link";
 import { ArrowRight, Zap, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 
+import { getCategories } from "@/actions/category.actions";
+
 const FEATURES = [
   { icon: Truck, label: "Envíos a todo el Perú" },
   { icon: RotateCcw, label: "Devoluciones fáciles" },
@@ -14,13 +16,13 @@ const FEATURES = [
   { icon: Zap, label: "Atención rápida" },
 ];
 
-const CATEGORY_HIGHLIGHTS = [
-  { name: "Competencia", slug: "jammer", emoji: "🏆", color: "from-blue-600 to-primary" },
-  { name: "Entrenamiento", slug: "ropa-de-bano", emoji: "💪", color: "from-primary to-secondary" },
-  { name: "Accesorios", slug: "lentes", emoji: "🥽", color: "from-secondary to-cyan-300" },
-  { name: "Aguas Abiertas", slug: "traje-de-agua", emoji: "🌊", color: "from-cyan-600 to-blue-800" },
-  { name: "Náuticos", slug: "conjuntos", emoji: "⛵", color: "from-indigo-600 to-blue-600" },
-  { name: "Personalizados", slug: "personalizados", emoji: "✨", color: "from-purple-500 to-primary" },
+const FALLBACK_GRADIENTS = [
+  "from-blue-600 via-primary to-indigo-800",
+  "from-cyan-600 via-teal-600 to-blue-800",
+  "from-indigo-600 via-purple-600 to-primary",
+  "from-blue-700 via-sky-600 to-cyan-500",
+  "from-slate-800 via-blue-900 to-primary",
+  "from-primary via-blue-600 to-teal-700",
 ];
 
 async function FeaturedProducts() {
@@ -48,7 +50,10 @@ async function NewArrivals() {
 }
 
 export default async function HomePage() {
-  const heroSlides = await getActiveHeroSlides();
+  const [heroSlides, categories] = await Promise.all([
+    getActiveHeroSlides(),
+    getCategories(),
+  ]);
 
   return (
     <div>
@@ -72,28 +77,69 @@ export default async function HomePage() {
       </section>
 
       {/* Category grid */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="section-title">Explora por categoría</h2>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {CATEGORY_HIGHLIGHTS.map((cat) => (
+      {categories.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-12">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="section-title">Explora por categoría</h2>
+              <p className="text-gray-500 text-sm mt-1">Encuentra el equipamiento perfecto para tus entrenamientos</p>
+            </div>
             <Link
-              key={cat.slug}
-              href={`/categoria/${cat.slug}`}
-              className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${cat.color} p-6 text-white min-h-[120px] flex flex-col justify-end hover:shadow-lg transition-shadow`}
+              href="/productos"
+              className="text-primary text-sm font-semibold hover:underline flex items-center gap-1"
             >
-              <div className="absolute top-4 right-4 text-4xl opacity-80 group-hover:scale-110 transition-transform">
-                {cat.emoji}
-              </div>
-              <h3 className="font-heading text-xl font-bold">{cat.name}</h3>
-              <span className="text-xs text-white/70 flex items-center gap-1 mt-1">
-                Ver productos <ArrowRight size={12} />
-              </span>
+              Ver todo el catálogo <ArrowRight size={14} />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 md:gap-6">
+            {categories.map((cat, idx) => {
+              const fallbackGradient = FALLBACK_GRADIENTS[idx % FALLBACK_GRADIENTS.length];
+              const productCount = (cat as { _count?: { products: number } })._count?.products ?? 0;
+
+              return (
+                <Link
+                  key={cat.id}
+                  href={`/categoria/${cat.slug}`}
+                  className="group relative overflow-hidden rounded-2xl min-h-[150px] md:min-h-[190px] flex flex-col justify-end p-5 md:p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/50"
+                >
+                  {cat.imageUrl ? (
+                    <>
+                      {/* Real Category Image */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {/* Gradient overlay for text contrast */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15 group-hover:via-black/50 transition-colors" />
+                    </>
+                  ) : (
+                    /* Fallback gradient */
+                    <div className={`absolute inset-0 bg-gradient-to-br ${fallbackGradient} opacity-95 group-hover:opacity-100 transition-opacity`} />
+                  )}
+
+                  {/* Card Content */}
+                  <div className="relative z-10 text-white">
+                    {productCount > 0 && (
+                      <span className="inline-block text-[11px] font-medium bg-white/20 backdrop-blur-md px-2 py-0.5 rounded-full mb-1.5 text-white/90">
+                        {productCount} {productCount === 1 ? "producto" : "productos"}
+                      </span>
+                    )}
+                    <h3 className="font-heading text-lg md:text-2xl font-bold tracking-tight text-white drop-shadow-sm group-hover:text-cyan-200 transition-colors">
+                      {cat.name}
+                    </h3>
+                    <span className="text-xs text-white/80 flex items-center gap-1 mt-1 font-medium group-hover:translate-x-1 transition-transform">
+                      Ver productos <ArrowRight size={13} />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Featured products */}
       <section className="max-w-7xl mx-auto px-4 py-8">

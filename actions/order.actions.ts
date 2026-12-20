@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { generateOrderCode } from "@/lib/utils";
+import { generateOrderCode, getEffectiveVariantPrice } from "@/lib/utils";
 import { auth } from "@/lib/auth";
 import { PaymentMethod, OrderStatus } from "@prisma/client";
 import { revalidatePath } from "next/cache";
@@ -64,7 +64,31 @@ export async function createOrder(data: CreateOrderInput) {
       }
     }
 
-    // 2. Creación de la Orden
+    // 2. Calcular precios autoritativos según el rol del usuario (DISTRIBUIDOR vs CLIENTE)
+    const userRole = (session.user as { role?: string }).role;
+    const variantIds = data.items.map((item) => item.variantId);
+    const dbVariants = await tx.productVariant.findMany({
+      where: { id: { in: variantIds } },
+      select: { id: true, price: true, oldPrice: true, distributorPrice: true },
+    });
+    const variantMap = new Map(dbVariants.map((v) => [v.id, v]));
+
+    const resolvedItems = data.items.map((item) => {
+      const dbVariant = variantMap.get(item.variantId);
+      const unitPrice = dbVariant
+        ? getEffectiveVariantPrice(dbVariant, userRole).price
+        : item.price;
+      return {
+        variantId: item.variantId,
+        quantity: item.quantity,
+        price: unitPrice,
+      };
+    });
+
+    const itemsSubtotal = resolvedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const computedTotal = itemsSubtotal + data.shippingCost;
+
+    // 3. Creación de la Orden
     const order = await tx.order.create({
       data: {
         code: orderCode,
@@ -78,17 +102,13 @@ export async function createOrder(data: CreateOrderInput) {
         document: data.document,
         paymentMethod: data.paymentMethod,
         shippingCost: data.shippingCost,
-        total: data.total,
+        total: computedTotal,
         culqiChargeId: data.culqiChargeId,
         mercadopagoPaymentId: data.mercadopagoPaymentId,
         // Si hay un ID de cargo de Culqi o Mercado Pago, la orden nace como PAGADA
         status: (data.culqiChargeId || data.mercadopagoPaymentId) ? OrderStatus.PAGADO : OrderStatus.PENDIENTE,
         items: {
-          create: data.items.map((item) => ({
-            variantId: item.variantId,
-            quantity: item.quantity,
-            price: item.price,
-          })),
+          create: resolvedItems,
         },
       },
     });

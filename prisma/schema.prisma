@@ -118,10 +118,12 @@ model Product {
 model ProductVariant {
   id             String          @id @default(cuid())
   sku            String          @unique
+  modelo         String?
   estampado      String?
-  price          Float
-  oldPrice       Float?
-  stock          Int             @default(0)
+  price            Float
+  oldPrice         Float?
+  distributorPrice Float?
+  stock            Int             @default(0)
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
@@ -324,6 +326,7 @@ enum Role {
   ADMIN
   VENDEDOR
   CLIENTE
+  DISTRIBUIDOR
 }
 
 enum Gender {

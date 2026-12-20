@@ -6,8 +6,9 @@ import { ProductCard } from "@/types";
 import { PriceDisplay } from "./price-display";
 import { useCart } from "@/hooks/useCart";
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { ShoppingCart, Eye } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getEffectiveVariantPrice } from "@/lib/utils";
 
 interface Props {
   product: ProductCard;
@@ -15,6 +16,8 @@ interface Props {
 
 export function ProductCardComponent({ product }: Props) {
   const { addItem } = useCart();
+  const { data: session } = useSession();
+  const userRole = (session?.user as { role?: string } | undefined)?.role;
   const [added, setAdded] = useState(false);
 
   const defaultVariant = product.variants.find(v => v.stock > 0) || product.variants[0];
@@ -23,7 +26,7 @@ export function ProductCardComponent({ product }: Props) {
   const currentVariant = activeVariant || defaultVariant;
 
   // Helper para obtener las URLs de las imágenes de una variante
-  function getVariantImageUrls(variant?: ProductVariant): string[] {
+  function getVariantImageUrls(variant?: any): string[] {
     if (!variant) return [];
     const fromImages = (variant as any).images?.map((link: any) => link.productImage?.url).filter(Boolean) || [];
     if (fromImages.length > 0) return fromImages;
@@ -35,7 +38,8 @@ export function ProductCardComponent({ product }: Props) {
   const mainImage = variantImages[0] ?? product.images[0]?.url ?? "/placeholder4.png";
   const hoverImage = variantImages[1] ?? (variantImages.length === 0 ? product.images[1]?.url : undefined);
 
-  const hasDiscount = currentVariant?.oldPrice && currentVariant.oldPrice > currentVariant.price;
+  const effective = currentVariant ? getEffectiveVariantPrice(currentVariant, userRole) : null;
+  const hasDiscount = !effective?.isDistributorPrice && effective?.oldPrice && effective.oldPrice > effective.price;
   const inStock = product.variants.some((v) => v.stock > 0);
 
   const colorSwatches = Array.from(
@@ -64,7 +68,7 @@ export function ProductCardComponent({ product }: Props) {
       size: currentSizeLabel as string,
       estampado: (currentVariant as any).estampado ?? currentVariant.diseno ?? null,
       diseno: (currentVariant as any).estampado ?? currentVariant.diseno ?? null,
-      price: currentVariant.price,
+      price: effective?.price ?? currentVariant.price,
       quantity: 1,
       stock: currentVariant.stock,
     });
@@ -107,9 +111,12 @@ export function ProductCardComponent({ product }: Props) {
 
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 z-20">
+          {effective?.isDistributorPrice && (
+            <span className="badge bg-teal-600 text-white">Distribuidor</span>
+          )}
           {hasDiscount && (
             <span className="badge bg-red-500 text-white">
-              -{Math.round(((defaultVariant.oldPrice! - defaultVariant.price) / defaultVariant.oldPrice!) * 100)}%
+              -{Math.round(((effective!.oldPrice! - effective!.price) / effective!.oldPrice!) * 100)}%
             </span>
           )}
           {!inStock && (
@@ -203,8 +210,8 @@ export function ProductCardComponent({ product }: Props) {
         )}
 
         <div className="mt-auto pt-2">
-          {currentVariant ? (
-            <PriceDisplay price={currentVariant.price} oldPrice={currentVariant.oldPrice} size="sm" />
+          {effective ? (
+            <PriceDisplay price={effective.price} oldPrice={effective.oldPrice} size="sm" />
           ) : (
             <span className="text-sm text-gray-400">Sin precio</span>
           )}
