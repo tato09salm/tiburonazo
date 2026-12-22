@@ -241,7 +241,55 @@ export function SizesClient({ initialSizes, productCategories }: Props) {
         </button>
       </div>
 
-      <div className="card overflow-hidden">
+      {/* Vista Móvil (< sm): Tarjetas limpias sin scroll horizontal */}
+      <div className="sm:hidden space-y-2.5">
+        {filteredSizes.length === 0 ? (
+          <div className="card p-8 text-center text-gray-500 text-sm">
+            No se encontraron tallas
+          </div>
+        ) : (
+          filteredSizes.map((size) => (
+            <div key={size.id} className="card p-3.5 space-y-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-gray-800 text-sm">{size.label}</span>
+                    <span className="text-gray-400 font-mono text-[11px]">Orden: {size.sortOrder}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {size.category ? (
+                      size.category.split(",").map((cat, idx) => (
+                        <span key={idx} className="text-[10px] text-gray-500 px-2 py-0.5 bg-gray-100 rounded-full border border-gray-200">
+                          {cat.trim()}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-gray-400 text-[10px] italic">General</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                <button
+                  onClick={() => handleOpenModal(size)}
+                  className="inline-flex items-center gap-1 text-xs text-primary bg-light/40 hover:bg-light px-3 py-1.5 rounded-lg transition-colors font-semibold"
+                >
+                  <Pencil size={13} /> Editar
+                </button>
+                <button
+                  onClick={() => handleOpenDeleteModal(size)}
+                  className="inline-flex items-center gap-1 text-xs text-red-500 bg-red-50/70 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors font-semibold"
+                >
+                  <Trash2 size={13} /> Eliminar
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Vista Escritorio (sm+): Tabla */}
+      <div className="hidden sm:block card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 text-xs uppercase">

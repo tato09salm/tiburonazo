@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { X, Upload, GalleryHorizontalEnd, Save, Loader2, Image as ImageIcon, Move, ZoomIn, ZoomOut, Check, AlertTriangle } from "lucide-react";
 import Image from "next/image";
-import { createColor, getColors } from "@/actions/color.actions";
+import { createColor, updateColor, getColors } from "@/actions/color.actions";
 import {
   loadImage,
   generateCircularSwatch,
@@ -26,12 +26,18 @@ interface Color {
   name: string;
   hex?: string | null;
   swatchUrl?: string | null;
+  sourceImageUrl?: string | null;
+  cropX?: number | null;
+  cropY?: number | null;
+  cropRadius?: number | null;
 }
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
   onCreated: (color: Color) => void;
+  onUpdated?: (color: Color) => void;
+  editingColor?: Color | null;
   productImages: ProductImage[];
   defaultNamePrefix?: string;
 }
@@ -42,6 +48,8 @@ export function CustomColorModal({
   isOpen,
   onClose,
   onCreated,
+  onUpdated,
+  editingColor = null,
   productImages,
   defaultNamePrefix = "",
 }: Props) {
@@ -80,8 +88,47 @@ export function CustomColorModal({
       setNameError(false);
       setPreviewSwatch("");
       setSaving(false);
+      return;
     }
-  }, [isOpen, defaultNamePrefix]);
+
+    if (editingColor) {
+      setColorName(editingColor.name);
+      setNameError(false);
+      const initialUrl = editingColor.sourceImageUrl || editingColor.swatchUrl || "";
+      if (initialUrl) {
+        setSourceImageUrl(initialUrl);
+        setStep("crop");
+        loadImage(initialUrl)
+          .then((img) => {
+            setSourceImageEl(img);
+            const hasCrop =
+              editingColor.cropX !== null &&
+              editingColor.cropX !== undefined &&
+              editingColor.cropY !== null &&
+              editingColor.cropY !== undefined &&
+              editingColor.cropRadius !== null &&
+              editingColor.cropRadius !== undefined &&
+              editingColor.cropRadius > 0;
+
+            if (hasCrop) {
+              setCenterX(editingColor.cropX!);
+              setCenterY(editingColor.cropY!);
+              setRadius(editingColor.cropRadius!);
+            } else {
+              const naturalR = Math.min(img.naturalWidth, img.naturalHeight) / 2;
+              setCenterX(img.naturalWidth / 2);
+              setCenterY(img.naturalHeight / 2);
+              setRadius(Math.min(naturalR * 0.35, 120));
+            }
+          })
+          .catch(() => {
+            setStep("source");
+          });
+      } else {
+        setStep("source");
+      }
+    }
+  }, [isOpen, defaultNamePrefix, editingColor]);
 
   const updatePreview = useCallback(async (imgEl: HTMLImageElement, cx: number, cy: number, r: number) => {
     if (!imgEl) return;
@@ -286,27 +333,43 @@ export function CustomColorModal({
     try {
       const { blob } = generateCircularSwatch(sourceImageEl, centerX, centerY, radius, 300);
       const swatchUrl = await uploadSwatchBlob(blob);
-      const existing = await getColors();
-      let finalName = colorName.trim();
-      let counter = 2;
-      while (existing.some((c) => c.name.toLowerCase() === finalName.toLowerCase())) {
-        finalName = `${colorName.trim()} ${counter}`;
-        counter++;
+
+      if (editingColor) {
+        const updated = await updateColor(editingColor.id, {
+          name: colorName.trim(),
+          swatchUrl,
+          sourceImageUrl,
+          cropX: centerX,
+          cropY: centerY,
+          cropRadius: radius,
+        });
+        toast.success("Color personalizado actualizado");
+        onUpdated?.(updated);
+        router.refresh();
+        onClose();
+      } else {
+        const existing = await getColors();
+        let finalName = colorName.trim();
+        let counter = 2;
+        while (existing.some((c) => c.name.toLowerCase() === finalName.toLowerCase())) {
+          finalName = `${colorName.trim()} ${counter}`;
+          counter++;
+        }
+        const created = await createColor({
+          name: finalName,
+          swatchUrl,
+          sourceImageUrl: sourceImageUrl,
+          cropX: centerX,
+          cropY: centerY,
+          cropRadius: radius,
+        });
+        onCreated(created);
+        router.refresh();
+        onClose();
       }
-      const created = await createColor({
-        name: finalName,
-        swatchUrl,
-        sourceImageUrl: sourceImageUrl,
-        cropX: centerX,
-        cropY: centerY,
-        cropRadius: radius,
-      });
-      onCreated(created);
-      router.refresh();
-      onClose();
     } catch (err) {
       console.error(err);
-      alert("Error al crear el color: " + (err instanceof Error ? err.message : ""));
+      toast.error(err instanceof Error ? err.message : "Error al guardar el color");
     } finally {
       setSaving(false);
     }
@@ -323,10 +386,10 @@ export function CustomColorModal({
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4">
           <div>
             <h3 className="font-heading text-lg font-bold text-gray-900">
-              {step === "source" && "Crear color personalizado"}
+              {step === "source" && (editingColor ? "Cambiar imagen del color" : "Crear color personalizado")}
               {step === "pick-gallery" && "Seleccionar del banco de imágenes"}
               {step === "pick-file" && "Seleccionar nueva imagen"}
-              {step === "crop" && "Capturar muestra de color"}
+              {step === "crop" && (editingColor ? "Editar color personalizado" : "Capturar muestra de color")}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
               {step === "source" && "Elige la fuente de la imagen que usarás como muestra de color."}

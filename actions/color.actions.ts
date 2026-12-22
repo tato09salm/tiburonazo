@@ -11,25 +11,40 @@ export async function getColors() {
 
 export async function createColor(data: {
   name: string;
-  hex?: string;
-  swatchUrl?: string;
-  sourceImageUrl?: string;
-  cropX?: number;
-  cropY?: number;
-  cropRadius?: number;
+  hex?: string | null;
+  swatchUrl?: string | null;
+  sourceImageUrl?: string | null;
+  cropX?: number | null;
+  cropY?: number | null;
+  cropRadius?: number | null;
 }) {
-  const color = await prisma.color.create({
-    data,
-  });
-  revalidatePath("/admin", "layout");
-  return color;
+  const name = data.name.trim();
+  if (!name) throw new Error("El nombre del color es obligatorio.");
+  try {
+    const color = await prisma.color.create({
+      data: {
+        ...data,
+        name,
+        hex: data.hex?.trim() || null,
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return color;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe un color con ese nombre.");
+    }
+    throw err;
+  }
 }
 
 export async function updateColor(
   id: string,
   data: {
     name: string;
-    hex?: string;
+    hex?: string | null;
     swatchUrl?: string | null;
     sourceImageUrl?: string | null;
     cropX?: number | null;
@@ -37,12 +52,30 @@ export async function updateColor(
     cropRadius?: number | null;
   }
 ) {
-  const color = await prisma.color.update({
-    where: { id },
-    data,
-  });
-  revalidatePath("/admin", "layout");
-  return color;
+  const name = data.name.trim();
+  if (!name) throw new Error("El nombre del color es obligatorio.");
+  try {
+    const updatePayload: any = {
+      ...data,
+      name,
+    };
+    if (data.hex !== undefined) {
+      updatePayload.hex = data.hex?.trim() || null;
+    }
+    const color = await prisma.color.update({
+      where: { id },
+      data: updatePayload,
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return color;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe un color con ese nombre.");
+    }
+    throw err;
+  }
 }
 
 export async function deleteColor(id: string) {
@@ -62,6 +95,8 @@ export async function deleteColor(id: string) {
       where: { id },
     });
     revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
   } catch (error) {
     if (error instanceof Error) {
       throw error;

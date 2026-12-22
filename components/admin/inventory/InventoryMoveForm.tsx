@@ -13,18 +13,34 @@ import { ProductSearch } from "./ProductSearch";
 import { cn } from "@/lib/utils";
 
 const REASONS = {
-  ENTRADA: ["AJUSTE_POSITIVO", "DEVOLUCION_CLIENTE", "REABASTECIMIENTO"],
-  SALIDA: ["AJUSTE_NEGATIVO", "MERMA_DAÑO", "PERDIDA_ROBO", "USO_INTERNO"],
+  ENTRADA: [
+    { value: "INICIAL", label: "INICIAL" },
+    { value: "ADICIONAL", label: "ADICIONAL" },
+  ],
+  SALIDA: [
+    { value: "VENTAS", label: "VENTAS" },
+    { value: "RETIRO", label: "RETIRO" },
+  ],
 };
 
 type InventoryFormWithUI = InventoryFormValues & {
   items: Array<{
     variantId: string;
     quantity: number;
-    name?: string; // Campo opcional para la UI
-    sku?: string;  // Campo opcional para la UI
+    name?: string;
+    details?: string;
+    sku?: string;
+    currentStock?: number;
   }>;
 };
+
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export function InventoryMoveForm({ onSuccess }: { onSuccess?: () => void }) {
   const router = useRouter();
@@ -35,7 +51,8 @@ export function InventoryMoveForm({ onSuccess }: { onSuccess?: () => void }) {
     resolver: zodResolver(inventorySchema),
     defaultValues: {
       type: "ENTRADA",
-      reason: "",
+      reason: "ADICIONAL",
+      date: getTodayDateString(),
       note: "",
       items: []
     },
@@ -71,29 +88,38 @@ export function InventoryMoveForm({ onSuccess }: { onSuccess?: () => void }) {
       return;
     }
 
+    const details = [product.modelo, product.estampado, product.color?.name, product.size?.label]
+      .filter(Boolean)
+      .join(" · ");
+
     append({ 
       variantId: product.id, 
       quantity: 1,
       name: product.product?.title || "Producto",
-      sku: product.sku || "Sin SKU"
+      details,
+      sku: product.sku || "Sin SKU",
+      currentStock: product.stock ?? 0,
     });
 
     setSearchKey(prev => prev + 1);
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-4 pb-2">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-2 sm:px-4 pb-2">
       
-      {/* SECCIÓN SUPERIOR: TIPO Y MOTIVO */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+      {/* SECCIÓN SUPERIOR: TIPO, MOTIVO Y FECHA */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3 sm:p-4 rounded-2xl border border-gray-100">
         <div className="flex gap-2">
           {(["ENTRADA", "SALIDA"] as const).map((t) => (
             <button
               key={t}
               type="button"
-              onClick={() => { setValue("type", t); setValue("reason", ""); }}
+              onClick={() => {
+                setValue("type", t);
+                setValue("reason", t === "ENTRADA" ? "ADICIONAL" : "RETIRO");
+              }}
               className={cn(
-                "flex-1 flex items-center justify-center gap-2 h-10 rounded-xl border transition-all font-black text-[10px] tracking-tight",
+                "flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl border transition-all font-black text-[10px] tracking-tight",
                 selectedType === t 
                   ? (t === "ENTRADA" ? "border-green-500 bg-white text-green-600 shadow-sm" : "border-red-500 bg-white text-red-600 shadow-sm")
                   : "border-transparent text-gray-400 opacity-60 hover:opacity-100"
@@ -106,13 +132,19 @@ export function InventoryMoveForm({ onSuccess }: { onSuccess?: () => void }) {
 
         <select 
           {...register("reason")}
-          className="h-10 px-3 rounded-xl bg-white border border-gray-200 text-[11px] font-bold focus:ring-2 focus:ring-primary/10 appearance-none"
+          className="h-10 px-3 rounded-xl bg-white border border-gray-200 text-[11px] font-bold focus:ring-2 focus:ring-primary/10"
         >
           <option value="">Seleccionar motivo...</option>
           {REASONS[selectedType].map(r => (
-            <option key={r} value={r}>{r.replace("_", " ")}</option>
+            <option key={r.value} value={r.value}>{r.label}</option>
           ))}
         </select>
+
+        <input
+          type="date"
+          {...register("date")}
+          className="h-10 px-3 rounded-xl bg-white border border-gray-200 text-[11px] font-bold text-gray-700 focus:ring-2 focus:ring-primary/10"
+        />
       </div>
 
       {/* BUSCADOR */}
@@ -136,13 +168,16 @@ export function InventoryMoveForm({ onSuccess }: { onSuccess?: () => void }) {
             </div>
           ) : (
             fields.map((field: any, index) => (
-              <div key={field.id} className="flex items-center gap-4 p-3 bg-white border border-gray-100 rounded-xl shadow-sm animate-in fade-in zoom-in-95 duration-200">
+              <div key={field.id} className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-xl shadow-sm animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex-1 min-w-0">
                   <h4 className="text-[11px] font-black text-gray-800 truncate">
                     {field.name}
                   </h4>
+                  {field.details && (
+                    <p className="text-[10px] text-gray-500 truncate">{field.details}</p>
+                  )}
                   <p className="text-[9px] text-primary font-mono font-bold uppercase tracking-tighter">
-                    SKU: {field.sku}
+                    SKU: {field.sku} · Stock: {field.currentStock ?? 0} uds.
                   </p>
                 </div>
                 

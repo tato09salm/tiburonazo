@@ -49,12 +49,19 @@ export async function createSection(data: {
   order: number;
   isActive: boolean;
 }) {
-  // Verificar unicidad de nombre y slug
+  const name = data.name.trim();
+  const slug = data.slug.trim().toLowerCase();
+
+  if (!name || !slug) {
+    throw new Error("El nombre y el slug de la sección son obligatorios");
+  }
+
+  // Verificar unicidad de nombre y slug (sin distinguir mayúsculas/minúsculas)
   const existing = await prisma.section.findFirst({
     where: {
       OR: [
-        { name: { equals: data.name, mode: "insensitive" } },
-        { slug: { equals: data.slug, mode: "insensitive" } }
+        { name: { equals: name, mode: "insensitive" } },
+        { slug: { equals: slug, mode: "insensitive" } }
       ]
     }
   });
@@ -63,12 +70,23 @@ export async function createSection(data: {
     throw new Error("El nombre o el slug de la sección ya existen");
   }
 
-  const section = await prisma.section.create({
-    data,
-  });
-  revalidatePath("/admin/sections");
-  revalidatePath("/");
-  return section;
+  try {
+    const section = await prisma.section.create({
+      data: {
+        ...data,
+        name,
+        slug,
+      },
+    });
+    revalidatePath("/admin/sections");
+    revalidatePath("/");
+    return section;
+  } catch (error: any) {
+    if (error?.code === "P2002") {
+      throw new Error("El nombre o el slug de la sección ya existen");
+    }
+    throw error;
+  }
 }
 
 export async function updateSection(
@@ -80,14 +98,24 @@ export async function updateSection(
     isActive?: boolean;
   }
 ) {
-  // Verificar unicidad si se cambia nombre o slug
-  if (data.name || data.slug) {
+  const name = data.name !== undefined ? data.name.trim() : undefined;
+  const slug = data.slug !== undefined ? data.slug.trim().toLowerCase() : undefined;
+
+  if (name !== undefined && !name) {
+    throw new Error("El nombre de la sección es obligatorio");
+  }
+  if (slug !== undefined && !slug) {
+    throw new Error("El slug de la sección es obligatorio");
+  }
+
+  // Verificar unicidad si se cambia nombre o slug (sin distinguir mayúsculas/minúsculas)
+  if (name || slug) {
     const existing = await prisma.section.findFirst({
       where: {
         id: { not: id },
         OR: [
-          ...(data.name ? [{ name: { equals: data.name, mode: "insensitive" as const } }] : []),
-          ...(data.slug ? [{ slug: { equals: data.slug, mode: "insensitive" as const } }] : [])
+          ...(name ? [{ name: { equals: name, mode: "insensitive" as const } }] : []),
+          ...(slug ? [{ slug: { equals: slug, mode: "insensitive" as const } }] : [])
         ]
       }
     });
@@ -97,13 +125,24 @@ export async function updateSection(
     }
   }
 
-  const section = await prisma.section.update({
-    where: { id },
-    data,
-  });
-  revalidatePath("/admin/sections");
-  revalidatePath("/");
-  return section;
+  try {
+    const section = await prisma.section.update({
+      where: { id },
+      data: {
+        ...data,
+        ...(name !== undefined ? { name } : {}),
+        ...(slug !== undefined ? { slug } : {}),
+      },
+    });
+    revalidatePath("/admin/sections");
+    revalidatePath("/");
+    return section;
+  } catch (error: any) {
+    if (error?.code === "P2002") {
+      throw new Error("El nombre o el slug de la sección ya existen");
+    }
+    throw error;
+  }
 }
 
 export async function deleteSection(id: string) {
