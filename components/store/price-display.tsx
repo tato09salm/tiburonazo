@@ -4,12 +4,13 @@ import { cn } from "@/lib/utils";
 interface PriceDisplayProps {
   price: number;
   oldPrice?: number | null;
+  prefix?: string;
   // Añadimos "xl" aquí
   size?: "sm" | "md" | "lg" | "xl"; 
   className?: string;
 }
 
-export function PriceDisplay({ price, oldPrice, size = "md", className }: PriceDisplayProps) {
+export function PriceDisplay({ price, oldPrice, prefix, size = "md", className }: PriceDisplayProps) {
   const sizeMap = {
     sm: { current: "text-base font-bold", old: "text-xs" },
     md: { current: "text-lg font-bold", old: "text-sm" },
@@ -19,7 +20,10 @@ export function PriceDisplay({ price, oldPrice, size = "md", className }: PriceD
   };
 
   return (
-    <div className={cn("flex items-center gap-2 flex-wrap", className)}>
+    <div className={cn("flex items-baseline gap-1.5 flex-wrap", className)}>
+      {prefix && (
+        <span className="text-xs font-semibold text-gray-500">{prefix}</span>
+      )}
       {oldPrice && oldPrice > price ? (
         <>
           {/* Usamos el operador de encadenamiento opcional ?. por seguridad */}

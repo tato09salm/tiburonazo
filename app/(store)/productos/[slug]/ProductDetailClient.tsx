@@ -13,12 +13,29 @@ import type { ProductDetail, ProductVariant, ProductCard } from "@/types";
 interface Props {
   product: ProductDetail;
   relatedProducts: ProductCard[];
+  initialModelo?: string;
 }
 
-export function ProductDetailClient({ product, relatedProducts }: Props) {
+export function ProductDetailClient({ product, relatedProducts, initialModelo }: Props) {
   const { data: session } = useSession();
   const userRole = (session?.user as { role?: string } | undefined)?.role;
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(product.variants[0] ?? null);
+
+  const scopedProduct = useMemo(() => {
+    if (!initialModelo) return product;
+    const modelMatches = product.variants.filter(
+      (v) => ((v as any).modelo || "").trim().toLowerCase() === initialModelo.trim().toLowerCase()
+    );
+    if (modelMatches.length === 0) return product;
+    return {
+      ...product,
+      title: `${product.title} — ${initialModelo}`,
+      variants: modelMatches,
+    };
+  }, [product, initialModelo]);
+
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(
+    scopedProduct.variants[0] ?? null
+  );
   const [showAllImages, setShowAllImages] = useState(false);
   const [openSection, setOpenSection] = useState<"description" | "specs" | null>(null);
 
@@ -60,7 +77,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
       {/* Título y Precio: Solo visible en Móvil antes de la galería */}
       <div className="md:hidden mb-6 space-y-2">
         <h1 className="text-2xl font-black text-gray-900 uppercase leading-tight">
-          {product.title}
+          {scopedProduct.title}
         </h1>
         {effectivePrice && (
           <PriceDisplay 
@@ -78,7 +95,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
           
           <ProductGallery 
             images={filteredImages} 
-            productTitle={product.title} 
+            productTitle={scopedProduct.title} 
             discountBadge={discountBadge}
             showAll={showAllImages}
             onToggleShowAll={() => setShowAllImages(!showAllImages)}
@@ -87,7 +104,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
           {/* Info de Compra (Variantes y Botón) en móvil aparece AQUÍ */}
           <div className="md:hidden pt-4">
             <ProductInfo 
-              product={product} 
+              product={scopedProduct} 
               selectedVariant={selectedVariant} 
               onVariantChange={setSelectedVariant}
               resetGallery={() => setShowAllImages(false)}
@@ -164,7 +181,7 @@ export function ProductDetailClient({ product, relatedProducts }: Props) {
         {/* COLUMNA DERECHA: Solo visible en Desktop */}
         <aside className="hidden md:block md:col-span-4 sticky top-39 self-start">
           <ProductInfo 
-            product={product} 
+            product={scopedProduct} 
             selectedVariant={selectedVariant} 
             onVariantChange={setSelectedVariant}
             resetGallery={() => setShowAllImages(false)}

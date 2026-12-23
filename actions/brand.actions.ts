@@ -9,21 +9,60 @@ export async function getBrands() {
   });
 }
 
-export async function createBrand(data: { name: string; logoUrl?: string }) {
-  const brand = await prisma.brand.create({
-    data,
+export async function createBrand(data: { name: string; logoUrl?: string | null }) {
+  const name = data.name.trim().toUpperCase();
+  if (!name) throw new Error("El nombre de la marca es obligatorio.");
+  const existing = await prisma.brand.findFirst({
+    where: { name: { equals: name, mode: "insensitive" } },
   });
-  revalidatePath("/admin", "layout");
-  return brand;
+  if (existing) throw new Error("Ya existe una marca con ese nombre.");
+  try {
+    const brand = await prisma.brand.create({
+      data: {
+        name,
+        logoUrl: data.logoUrl?.trim() || null,
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return brand;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe una marca con ese nombre.");
+    }
+    throw err;
+  }
 }
 
-export async function updateBrand(id: string, data: { name: string; logoUrl?: string }) {
-  const brand = await prisma.brand.update({
-    where: { id },
-    data,
+export async function updateBrand(id: string, data: { name: string; logoUrl?: string | null }) {
+  const name = data.name.trim().toUpperCase();
+  if (!name) throw new Error("El nombre de la marca es obligatorio.");
+  const existing = await prisma.brand.findFirst({
+    where: {
+      name: { equals: name, mode: "insensitive" },
+      NOT: { id },
+    },
   });
-  revalidatePath("/admin", "layout");
-  return brand;
+  if (existing) throw new Error("Ya existe una marca con ese nombre.");
+  try {
+    const brand = await prisma.brand.update({
+      where: { id },
+      data: {
+        name,
+        ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl?.trim() || null }),
+      },
+    });
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
+    return brand;
+  } catch (err: any) {
+    if (err?.code === "P2002") {
+      throw new Error("Ya existe una marca con ese nombre.");
+    }
+    throw err;
+  }
 }
 
 export async function deleteBrand(id: string) {
@@ -42,6 +81,8 @@ export async function deleteBrand(id: string) {
       where: { id },
     });
     revalidatePath("/admin", "layout");
+    revalidatePath("/admin/products");
+    revalidatePath("/productos");
   } catch (error) {
     if (error instanceof Error) {
       throw error;

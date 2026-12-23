@@ -11,7 +11,7 @@ import { ShoppingCart, Eye } from "lucide-react";
 import { cn, getEffectiveVariantPrice } from "@/lib/utils";
 
 interface Props {
-  product: ProductCard;
+  product: ProductCard & { modelFilter?: string };
 }
 
 export function ProductCardComponent({ product }: Props) {
@@ -39,7 +39,27 @@ export function ProductCardComponent({ product }: Props) {
   const hoverImage = variantImages[1] ?? (variantImages.length === 0 ? product.images[1]?.url : undefined);
 
   const effective = currentVariant ? getEffectiveVariantPrice(currentVariant, userRole) : null;
-  const hasDiscount = !effective?.isDistributorPrice && effective?.oldPrice && effective.oldPrice > effective.price;
+
+  // Variantes del color activo (para calcular "Desde S/ XX.XX" según el rol del usuario)
+  const colorVariants = currentVariant?.color?.id
+    ? product.variants.filter((v) => v.color?.id === currentVariant.color?.id)
+    : product.variants;
+  const pricedVariants = (colorVariants.length > 0 ? colorVariants : product.variants).map((v) => ({
+    variant: v,
+    effective: getEffectiveVariantPrice(v, userRole),
+  }));
+  const minPriceEntry = pricedVariants.reduce(
+    (min, cur) => (cur.effective.price < min.effective.price ? cur : min),
+    pricedVariants[0]
+  );
+  const hasMultiplePrices =
+    new Set(pricedVariants.map((entry) => entry.effective.price)).size > 1;
+  const displayEffective = minPriceEntry?.effective ?? effective;
+
+  const hasDiscount =
+    !displayEffective?.isDistributorPrice &&
+    displayEffective?.oldPrice &&
+    displayEffective.oldPrice > displayEffective.price;
   const inStock = product.variants.some((v) => v.stock > 0);
 
   const colorSwatches = Array.from(
@@ -80,43 +100,49 @@ export function ProductCardComponent({ product }: Props) {
     <div className="group card flex flex-col hover:shadow-md transition-shadow duration-300 relative overflow-hidden">
       {/* Link que cubre toda la tarjeta */}
       <Link 
-        href={`/productos/${product.slug}`} 
+        href={
+          product.modelFilter
+            ? `/productos/${product.slug}?modelo=${encodeURIComponent(product.modelFilter)}`
+            : `/productos/${product.slug}`
+        }
         className="absolute inset-0 z-0"
         aria-label={product.title}
       />
 
       {/* Image */}
-      <div className="relative overflow-hidden bg-gray-50 aspect-[3/4] z-10 pointer-events-none">
-        <Image
-          src={mainImage}
-          alt={product.title}
-          fill
-          className={cn(
-            "object-cover transition-all duration-500",
-            hoverImage ? "group-hover:opacity-0" : "group-hover:scale-105"
-          )}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          quality={75}
-        />
-        {hoverImage && (
+      <div className="relative overflow-hidden bg-white aspect-[4/5] p-3 z-10 pointer-events-none border-b border-gray-100">
+        <div className="relative w-full h-full">
           <Image
-            src={hoverImage}
+            src={mainImage}
             alt={product.title}
             fill
-            className="object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+            className={cn(
+              "object-contain transition-all duration-500",
+              hoverImage ? "group-hover:opacity-0" : "group-hover:scale-105"
+            )}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             quality={75}
           />
-        )}
+          {hoverImage && (
+            <Image
+              src={hoverImage}
+              alt={product.title}
+              fill
+              className="object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              quality={75}
+            />
+          )}
+        </div>
 
         {/* Badges */}
         <div className="absolute top-2 left-2 flex flex-col gap-1 z-20">
-          {effective?.isDistributorPrice && (
+          {displayEffective?.isDistributorPrice && (
             <span className="badge bg-teal-600 text-white">Distribuidor</span>
           )}
           {hasDiscount && (
             <span className="badge bg-red-500 text-white">
-              -{Math.round(((effective!.oldPrice! - effective!.price) / effective!.oldPrice!) * 100)}%
+              -{Math.round(((displayEffective!.oldPrice! - displayEffective!.price) / displayEffective!.oldPrice!) * 100)}%
             </span>
           )}
           {!inStock && (
@@ -166,52 +192,60 @@ export function ProductCardComponent({ product }: Props) {
         )}
 
         {colorSwatches.length > 0 && (
-          <div className="flex gap-1.5 mt-1.5 z-20 pointer-events-auto items-center">
-            {colorSwatches.slice(0, 5).map((c, i) => {
-              const isCurrent = currentVariant?.color?.id === c.id;
-              return (
-                <button
-                  key={c.id || i}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const match = product.variants.find(v => v.color?.id === c.id);
-                    if (match) setActiveVariant(match);
-                  }}
-                  onMouseEnter={() => {
-                    const match = product.variants.find(v => v.color?.id === c.id);
-                    if (match) setActiveVariant(match);
-                  }}
-                  className={cn(
-                    "rounded-full transition-all p-0.5",
-                    isCurrent ? "ring-2 ring-primary ring-offset-1 scale-110" : "hover:scale-110 opacity-80 hover:opacity-100"
-                  )}
-                  title={c.name}
-                >
-                  {c.swatchUrl ? (
-                    <div
-                      className="w-3 h-3 rounded-full border border-gray-200 bg-cover bg-center shadow-xs"
-                      style={{ backgroundImage: `url(${c.swatchUrl})` }}
-                    />
-                  ) : (
-                    <div
-                      className="w-3 h-3 rounded-full border border-gray-200 shadow-xs"
-                      style={{ backgroundColor: (c.hex ?? "#EEE") as string }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-            {colorSwatches.length > 5 && (
-              <span className="text-[10px] text-gray-400 font-medium">+{colorSwatches.length - 5}</span>
-            )}
+          <div className="mt-1.5 z-20 pointer-events-auto">
+            <div className="flex gap-1.5 items-center flex-wrap">
+              {colorSwatches.slice(0, 5).map((c, i) => {
+                const isCurrent = currentVariant?.color?.id === c.id;
+                return (
+                  <button
+                    key={c.id || i}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const match = product.variants.find(v => v.color?.id === c.id);
+                      if (match) setActiveVariant(match);
+                    }}
+                    onMouseEnter={() => {
+                      const match = product.variants.find(v => v.color?.id === c.id);
+                      if (match) setActiveVariant(match);
+                    }}
+                    className={cn(
+                      "rounded-full transition-all p-0.5",
+                      isCurrent ? "ring-2 ring-primary ring-offset-1 scale-105" : "hover:scale-105 opacity-85 hover:opacity-100"
+                    )}
+                    title={c.name}
+                  >
+                    {c.swatchUrl ? (
+                      <div
+                        className="w-5 h-5 rounded-full border border-gray-300 bg-cover bg-center shadow-xs"
+                        style={{ backgroundImage: `url("${c.swatchUrl}")` }}
+                      />
+                    ) : (
+                      <div
+                        className="w-5 h-5 rounded-full border border-gray-300 shadow-xs"
+                        style={{ backgroundColor: (c.hex ?? "#EEE") as string }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+              {colorSwatches.length > 5 && (
+                <span className="text-[11px] text-gray-500 font-semibold">+{colorSwatches.length - 5}</span>
+              )}
+            </div>
+            <p className="text-[11px] text-gray-500 truncate mt-1">{currentColorName}</p>
           </div>
         )}
 
         <div className="mt-auto pt-2">
-          {effective ? (
-            <PriceDisplay price={effective.price} oldPrice={effective.oldPrice} size="sm" />
+          {displayEffective ? (
+            <PriceDisplay
+              price={displayEffective.price}
+              oldPrice={displayEffective.oldPrice}
+              prefix={hasMultiplePrices ? "Desde" : undefined}
+              size="sm"
+            />
           ) : (
             <span className="text-sm text-gray-400">Sin precio</span>
           )}

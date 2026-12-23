@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { ProductGrid } from "@/components/store/product-grid";
+import { CatalogFilters } from "@/components/store/CatalogFilters";
 import { ProductGridSkeleton } from "@/components/common/Skeleton";
 import { getAllCategories } from "@/actions/category.actions";
 import { getSections } from "@/actions/section.actions";
-import { SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
+import { X } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Productos" };
@@ -19,11 +21,12 @@ export default async function ProductsPage({ searchParams }: Props) {
     getSections(),
   ]);
 
-  const activeSectionSlug = params.section || params.gender || params.sectionSlug;
+  const activeSectionSlug = params.section || params.gender || params.sectionSlug || "";
+  const activeCategorySlug = params.categorySlug || params.category || "";
 
   const filters = {
-    categorySlug: params.categorySlug || params.category,
-    sectionSlug: activeSectionSlug,
+    categorySlug: activeCategorySlug || undefined,
+    sectionSlug: activeSectionSlug || undefined,
     search: params.search,
     minPrice: params.minPrice ? Number(params.minPrice) : undefined,
     maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
@@ -31,9 +34,31 @@ export default async function ProductsPage({ searchParams }: Props) {
     featured: params.featured === "true" ? true : undefined,
   };
 
+  const activeSectionName = sections.find(
+    (s) =>
+      s.slug.toLowerCase() === activeSectionSlug.toLowerCase() ||
+      s.name.toLowerCase() === activeSectionSlug.toLowerCase() ||
+      s.id.toLowerCase() === activeSectionSlug.toLowerCase()
+  )?.name;
+
+  const activeCategoryName = categories.find(
+    (c) =>
+      c.slug.toLowerCase() === activeCategorySlug.toLowerCase() ||
+      c.id.toLowerCase() === activeCategorySlug.toLowerCase()
+  )?.name;
+
+  const hasAnyFilter = !!(
+    params.search ||
+    activeSectionSlug ||
+    activeCategorySlug ||
+    params.minPrice ||
+    params.maxPrice ||
+    params.outlet === "true"
+  );
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
         <div>
           <h1 className="section-title">
             {params.search ? `Resultados para "${params.search}"` : "Todos los productos"}
@@ -41,82 +66,47 @@ export default async function ProductsPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <div className="flex gap-6">
-        {/* Sidebar filters */}
-        <aside className="hidden md:block w-60 flex-shrink-0">
-          <form method="GET" className="space-y-6 sticky top-24">
-            {/* Search */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Buscar</label>
-              <input
-                type="text"
-                name="search"
-                defaultValue={params.search}
-                placeholder="Nombre del producto..."
-                className="input text-sm"
-              />
-            </div>
-
-            {/* Section */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Sección</label>
-              <div className="space-y-1.5">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="radio" name="section" value="" defaultChecked={!activeSectionSlug} className="accent-primary" />
-                  <span className="text-sm">Todas</span>
-                </label>
-                {sections.map((s) => (
-                  <label key={s.id} className="flex items-center gap-2 cursor-pointer">
-                    <input 
-                      type="radio" 
-                      name="section" 
-                      value={s.slug} 
-                      defaultChecked={
-                        activeSectionSlug?.toLowerCase() === s.slug.toLowerCase() || 
-                        activeSectionSlug?.toLowerCase() === s.name.toLowerCase() ||
-                        activeSectionSlug?.toLowerCase() === s.id.toLowerCase()
-                      } 
-                      className="accent-primary" 
-                    />
-                    <span className="text-sm">{s.name}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Category */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Categoría</label>
-              <select 
-                name="categorySlug" 
-                defaultValue={params.categorySlug ?? params.category ?? ""} 
-                className="input text-sm"
-              >
-                <option value="">Todas</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.slug}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Price */}
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Precio (S/.)</label>
-              <div className="flex gap-2">
-                <input type="number" name="minPrice" placeholder="Mín" defaultValue={params.minPrice} className="input text-sm w-1/2" min={0} />
-                <input type="number" name="maxPrice" placeholder="Máx" defaultValue={params.maxPrice} className="input text-sm w-1/2" min={0} />
-              </div>
-            </div>
-
-            <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2">
-              <SlidersHorizontal size={16} /> Filtrar
-            </button>
-            <a href="/productos" className="block text-center text-sm text-gray-400 hover:text-primary">Limpiar filtros</a>
-          </form>
-        </aside>
+      <div className="flex flex-col md:flex-row gap-6">
+        <CatalogFilters
+          sections={sections.filter((s) => s.isActive)}
+          categories={categories}
+          activeSection={activeSectionSlug}
+          activeCategory={activeCategorySlug}
+          activeSearch={params.search || ""}
+          minPrice={params.minPrice || ""}
+          maxPrice={params.maxPrice || ""}
+          outlet={params.outlet === "true"}
+        />
 
         {/* Products */}
         <div className="flex-1 min-w-0">
+          {hasAnyFilter && (
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              {activeSectionName && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light/50 text-primary text-xs font-semibold">
+                  Sección: {activeSectionName}
+                </span>
+              )}
+              {activeCategoryName && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light/50 text-primary text-xs font-semibold">
+                  Categoría: {activeCategoryName}
+                </span>
+              )}
+              {(params.minPrice || params.maxPrice) && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light/50 text-primary text-xs font-semibold">
+                  Precio: {params.minPrice ? `S/ ${params.minPrice}` : "S/ 0"} –{" "}
+                  {params.maxPrice ? `S/ ${params.maxPrice}` : "∞"}
+                </span>
+              )}
+              <Link
+                href="/productos"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs text-gray-500 hover:text-red-500 hover:bg-red-50 transition-colors"
+              >
+                <X size={12} /> Limpiar filtros
+              </Link>
+            </div>
+          )}
+
           <Suspense fallback={<ProductGridSkeleton />}>
             <ProductGrid {...filters} />
           </Suspense>

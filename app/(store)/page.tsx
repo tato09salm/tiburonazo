@@ -6,7 +6,7 @@ import { ProductGridSkeleton } from "@/components/common/Skeleton";
 import { HeroSlider } from "@/components/hero/HeroSlider";
 import Link from "next/link";
 import { ArrowRight, Zap, Truck, RotateCcw, ShieldCheck } from "lucide-react";
-
+import { splitProductsByModel } from "@/lib/utils";
 import { getCategories } from "@/actions/category.actions";
 
 const FEATURES = [
@@ -27,10 +27,11 @@ const FALLBACK_GRADIENTS = [
 
 async function FeaturedProducts() {
   const { products } = await getProducts({ featured: true, limit: 8 });
-  if (!products.length) return null;
+  const cards = splitProductsByModel(products);
+  if (!cards.length) return null;
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {products.map((p) => (
+      {cards.map((p) => (
         <ProductCardComponent key={p.id} product={p} />
       ))}
     </div>
@@ -39,10 +40,11 @@ async function FeaturedProducts() {
 
 async function NewArrivals() {
   const { products } = await getProducts({ limit: 4 });
-  if (!products.length) return null;
+  const cards = splitProductsByModel(products);
+  if (!cards.length) return null;
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {products.map((p) => (
+      {cards.map((p) => (
         <ProductCardComponent key={p.id} product={p} />
       ))}
     </div>

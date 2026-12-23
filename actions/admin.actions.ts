@@ -51,14 +51,16 @@ export async function getDashboardStats() {
 export async function createInventoryMove(data: {
   type: MoveType;
   reason: string;
+  date?: string;
   note?: string;
   items: { variantId: string; quantity: number }[];
 }) {
   // Generamos un prefijo basado en el tiempo
   const timestamp = Date.now();
+  const moveDate = data.date ? new Date(`${data.date}T12:00:00`) : new Date();
 
-  return await prisma.$transaction(async (tx) => {
-    const results = [];
+  const results = await prisma.$transaction(async (tx) => {
+    const createdMoves = [];
 
     // Usamos el índice (i) para garantizar que el código sea único por cada ítem
     for (let i = 0; i < data.items.length; i++) {
@@ -75,11 +77,9 @@ export async function createInventoryMove(data: {
         : variant.stock - item.quantity;
 
       if (newStock < 0) {
-        throw new Error(`Stock insuficiente para: ${variant.sku || variant.estampado}`);
+        throw new Error(`Stock insuficiente para: ${variant.sku || variant.estampado || variant.modelo || variant.id}`);
       }
 
-      // --- LA SOLUCIÓN AQUÍ ---
-      // Agregamos el índice al final del código: INV-1712345678-0, INV-1712345678-1...
       const uniqueCode = `INV-${timestamp}-${i}`;
 
       const move = await tx.inventoryMove.create({
@@ -87,9 +87,10 @@ export async function createInventoryMove(data: {
           variantId: item.variantId,
           type: data.type,
           quantity: item.quantity,
-          reason: data.reason,
-          note: data.note,
-          code: uniqueCode, // Ahora sí es único
+          reason: data.reason.trim().toUpperCase(),
+          note: data.note?.trim() || null,
+          date: moveDate,
+          code: uniqueCode,
           stockAfter: newStock
         },
       });
@@ -99,25 +100,46 @@ export async function createInventoryMove(data: {
         data: { stock: newStock },
       });
 
-      results.push(move);
+      createdMoves.push(move);
     }
 
-    return results;
+    return createdMoves;
   });
+
+  revalidatePath("/admin/inventory");
+  revalidatePath("/admin/products");
+  return results;
 }
 
 export async function getInventoryMoves(variantId?: string) {
   return prisma.inventoryMove.findMany({
     where: { ...(variantId && { variantId }) },
-    orderBy: { date: "desc" },
-    take: 100,
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    take: 500,
     include: {
       variant: {
         include: {
-          product: { select: { title: true, code: true } }
+          product: { select: { id: true, title: true, code: true } },
+          color: { select: { name: true } },
+          size: { select: { label: true } },
         }
       },
     },
+  });
+}
+
+export async function getInventoryVariants() {
+  return prisma.productVariant.findMany({
+    where: { isActive: true, product: { isActive: true } },
+    include: {
+      product: { select: { id: true, title: true, code: true } },
+      color: { select: { name: true } },
+      size: { select: { label: true } },
+    },
+    orderBy: [
+      { product: { title: "asc" } },
+      { sku: "asc" },
+    ],
   });
 }
 
@@ -134,16 +156,21 @@ export async function searchVariants(query: string) {
     where: {
       OR: [
         { sku: { contains: query, mode: "insensitive" } },
+        { modelo: { contains: query, mode: "insensitive" } },
+        { estampado: { contains: query, mode: "insensitive" } },
         { product: { title: { contains: query, mode: "insensitive" } } },
+        { product: { code: { contains: query, mode: "insensitive" } } },
+        { color: { name: { contains: query, mode: "insensitive" } } },
+        { size: { label: { contains: query, mode: "insensitive" } } },
       ],
       isActive: true,
     },
     include: {
-      product: { select: { title: true } },
+      product: { select: { title: true, code: true } },
       color: { select: { name: true } },
       size: { select: { label: true } },
     },
-    take: 5, // Límite de resultados por búsqueda
+    take: 15,
   });
 }
 
@@ -272,11 +299,25 @@ export async function createSale(data: {
           include: { items: true },
         });
 
-        // 4. Actualizar stock
-        for (const item of data.items) {
-          await tx.productVariant.update({
+        // 4. Actualizar stock y registrar salida en Kardex (VENTAS)
+        for (let idx = 0; idx < data.items.length; idx++) {
+          const item = data.items[idx];
+          const updatedVariant = await tx.productVariant.update({
             where: { id: item.variantId },
             data: { stock: { decrement: item.quantity } },
+          });
+
+          await tx.inventoryMove.create({
+            data: {
+              variantId: item.variantId,
+              type: "SALIDA",
+              quantity: item.quantity,
+              reason: "VENTAS",
+              note: `Venta ${code}`,
+              date: normalizedDate,
+              code: `INV-VTA-${code}-${idx}`,
+              stockAfter: updatedVariant.stock,
+            },
           });
         }
 
@@ -286,6 +327,7 @@ export async function createSale(data: {
       });
 
       revalidatePath("/admin/sales");
+      revalidatePath("/admin/inventory");
       return sale;
     } catch (error: any) {
       // Si el error es de duplicidad (P2002), reintentamos con el siguiente número

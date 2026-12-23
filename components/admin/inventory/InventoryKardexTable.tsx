@@ -45,9 +45,22 @@ export function InventoryKardexTable({ initialMoves }: KardexProps) {
       }
 
       const moveTimestamp = moveDate.getTime();
+      const q = searchTerm.toLowerCase();
+      const details = [
+        move.variant?.modelo,
+        move.variant?.color?.name,
+        move.variant?.size?.label,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
       const matchesSearch =
-        move.variant.product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        move.variant.sku.toLowerCase().includes(searchTerm.toLowerCase());
+        !q ||
+        (move.variant?.product?.title || "").toLowerCase().includes(q) ||
+        (move.variant?.sku || "").toLowerCase().includes(q) ||
+        details.includes(q) ||
+        (move.reason || "").toLowerCase().includes(q);
 
       const matchesType = typeFilter === "ALL" || move.type === typeFilter;
       const matchesDate = (!start || moveTimestamp >= start) &&
@@ -160,13 +173,66 @@ export function InventoryKardexTable({ initialMoves }: KardexProps) {
         </div>
       </div>
 
-      {/* --- TABLA --- */}
-      <div className="overflow-x-auto">
+      {/* --- VISTA MÓVIL (< sm) --- */}
+      <div className="sm:hidden divide-y divide-gray-100">
+        {paginatedMoves.length > 0 ? (
+          paginatedMoves.map((move) => {
+            const details = [move.variant?.modelo, move.variant?.color?.name, move.variant?.size?.label]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <div key={move.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-gray-800 truncate">
+                      {move.variant?.product?.title}
+                    </p>
+                    {details && (
+                      <p className="text-[11px] text-gray-500 truncate">{details}</p>
+                    )}
+                    <p className="text-[10px] font-mono text-gray-400">
+                      SKU: {move.variant?.sku || "—"}
+                    </p>
+                  </div>
+                  <span className={cn(
+                    "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black border shrink-0",
+                    move.type === "ENTRADA" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
+                  )}>
+                    {move.type === "ENTRADA" ? <ArrowDown size={10} /> : <ArrowUp size={10} />}
+                    {move.type === "SALIDA" ? `-${move.quantity}` : `+${move.quantity}`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-bold text-[10px]">
+                      {move.reason || "—"}
+                    </span>
+                    <span>
+                      {new Date(move.date).toLocaleDateString("es-PE")}
+                    </span>
+                  </div>
+                  <span className="font-bold text-gray-700">
+                    Final: {move.stockAfter ?? "—"}
+                  </span>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="px-6 py-12 text-center opacity-40">
+            <Package size={32} className="mx-auto mb-2" />
+            <p className="text-xs font-bold uppercase tracking-widest">Sin registros</p>
+          </div>
+        )}
+      </div>
+
+      {/* --- TABLA ESCRITORIO (sm+) --- */}
+      <div className="hidden sm:block overflow-x-auto">
         <table className="w-full border-separate border-spacing-0">
           <thead>
             <tr className="bg-gray-50/50 text-[9px] font-black text-gray-500 uppercase tracking-widest">
               <th className="px-6 py-3 text-left border-b border-gray-100">Fecha</th>
-              <th className="px-4 py-3 text-left border-b border-gray-100">Producto</th>
+              <th className="px-4 py-3 text-left border-b border-gray-100">Producto / Variante</th>
               <th className="px-4 py-3 text-left border-b border-gray-100">Tipo</th>
               <th className="px-4 py-3 text-center border-b border-gray-100">Cant.</th>
               <th className="px-4 py-3 text-center border-b border-gray-100">Stock Final</th>
@@ -175,7 +241,11 @@ export function InventoryKardexTable({ initialMoves }: KardexProps) {
           </thead>
           <tbody className="bg-white">
             {paginatedMoves.length > 0 ? (
-              paginatedMoves.map((move, index) => (
+              paginatedMoves.map((move, index) => {
+                const details = [move.variant?.modelo, move.variant?.color?.name, move.variant?.size?.label]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
                 <tr key={move.id} className="group hover:bg-gray-50/50 transition-colors">
                   <td className={cn("px-6 py-2.5", index !== paginatedMoves.length - 1 && "border-b border-gray-50")}>
                     <div className="flex items-center gap-2">
@@ -192,9 +262,12 @@ export function InventoryKardexTable({ initialMoves }: KardexProps) {
                   </td>
                   <td className={cn("px-4 py-2.5", index !== paginatedMoves.length - 1 && "border-b border-gray-50")}>
                     <p className="text-[11px] font-black text-gray-800 line-clamp-1 leading-tight">
-                      {move.variant.product.title}
+                      {move.variant?.product?.title}
                     </p>
-                    <p className="text-[9px] font-mono text-gray-500 uppercase">SKU: {move.variant.sku}</p>
+                    {details && (
+                      <p className="text-[10px] text-gray-500 line-clamp-1">{details}</p>
+                    )}
+                    <p className="text-[9px] font-mono text-gray-400 uppercase">SKU: {move.variant?.sku || "—"}</p>
                   </td>
                   <td className={cn("px-4 py-2.5", index !== paginatedMoves.length - 1 && "border-b border-gray-50")}>
                     <span className={cn(
@@ -214,12 +287,17 @@ export function InventoryKardexTable({ initialMoves }: KardexProps) {
                     </span>
                   </td>
                   <td className={cn("px-4 py-2.5", index !== paginatedMoves.length - 1 && "border-b border-gray-50")}>
-                    <p className="text-[10px] text-gray-500 font-medium truncate max-w-[200px]">
+                    <span className="inline-block px-2 py-0.5 rounded bg-gray-100 text-[10px] font-bold text-gray-700">
                       {move.reason || "—"}
-                    </p>
+                    </span>
+                    {move.note && (
+                      <p className="text-[10px] text-gray-400 truncate max-w-[180px] mt-0.5">
+                        {move.note}
+                      </p>
+                    )}
                   </td>
                 </tr>
-              ))
+              );})
             ) : (
               <tr>
                 <td colSpan={6} className="px-8 py-12 text-center opacity-30">

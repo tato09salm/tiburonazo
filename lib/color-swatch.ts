@@ -63,15 +63,17 @@ export function generateCircularSwatch(
 export async function uploadSwatchBlob(blob: Blob): Promise<string> {
   const formData = new FormData();
   formData.append("file", blob, "color-swatch-" + Date.now() + ".png");
+  formData.append("folder", "colors");
   const res = await fetch("/api/upload", { method: "POST", body: formData });
   if (!res.ok) throw new Error("Error al subir la muestra de color");
   const data = await res.json();
   return data.url as string;
 }
 
-export async function uploadImageFile(file: File): Promise<string> {
+export async function uploadImageFile(file: File, folder: string = "colors"): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
+  formData.append("folder", folder);
   const res = await fetch("/api/upload", { method: "POST", body: formData });
   if (!res.ok) throw new Error("Error al subir imagen");
   const data = await res.json();

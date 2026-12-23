@@ -100,3 +100,44 @@ export function getEffectiveVariantPrice(
     isDistributorPrice: false,
   };
 }
+
+/**
+ * Si un producto tiene 2 o más modelos distintos en sus variantes,
+ * lo divide en una tarjeta por cada modelo con sus propias variantes.
+ */
+export function splitProductsByModel<
+  T extends { id: string; title: string; variants: Array<{ modelo?: string | null }> }
+>(products: T[]): Array<T & { modelFilter?: string }> {
+  const result: Array<T & { modelFilter?: string }> = [];
+
+  for (const product of products) {
+    const models = Array.from(
+      new Set(
+        product.variants
+          .map((v) => (v.modelo || "").trim())
+          .filter((m) => m.length > 0)
+      )
+    );
+
+    if (models.length <= 1) {
+      result.push(product);
+      continue;
+    }
+
+    for (const modelName of models) {
+      const modelVariants = product.variants.filter(
+        (v) => (v.modelo || "").trim() === modelName
+      );
+      if (modelVariants.length === 0) continue;
+      result.push({
+        ...product,
+        id: `${product.id}__${modelName}`,
+        title: `${product.title} — ${modelName}`,
+        variants: modelVariants,
+        modelFilter: modelName,
+      });
+    }
+  }
+
+  return result;
+}
