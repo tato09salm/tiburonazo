@@ -18,7 +18,7 @@ const HANDLES = [
 ] as const;
 
 const deviceSizes = {
-  desktop: { maxWidth: "1440px" },
+  desktop: { maxWidth: "1920px" },
   tablet: { maxWidth: "768px" },
   mobile: { maxWidth: "390px" },
 } as const;
@@ -43,6 +43,8 @@ interface Props {
 
 interface ElementRendererProps {
   el: CanvasElement;
+  baseW: number;
+  baseH: number;
   isSelected: boolean;
   isEditing: boolean;
   isEditor: boolean;
@@ -54,7 +56,7 @@ interface ElementRendererProps {
 }
 
 const ElementRenderer = memo(function ElementRenderer({
-  el, isSelected, isEditing, isEditor, scale,
+  el, baseW, baseH, isSelected, isEditing, isEditor, scale,
   onSelect, onPointerDown, onResizeDown, onStartEditing,
 }: ElementRendererProps) {
   const contentStyle: React.CSSProperties = isEditing ? { visibility: "hidden" } : {};
@@ -93,7 +95,7 @@ const ElementRenderer = memo(function ElementRenderer({
               justifyContent: (el as any).textAlign === "left" ? "flex-start" : (el as any).textAlign === "right" ? "flex-end" : "center",
               textAlign: (el as any).textAlign || "center",
               width: "100%", height: "100%", backgroundColor: el.backgroundColor,
-              color: el.textColor, borderRadius: `${el.borderRadius}px`,
+              color: el.textColor, borderRadius: `${Math.round(el.borderRadius * (scale || 1))}px`,
               fontFamily: el.fontFamily,
               fontSize: scale ? `${scale * el.fontSize}px` : `${el.fontSize}px`,
               fontWeight: el.fontWeight, textDecoration: "none", ...contentStyle,
@@ -113,8 +115,8 @@ const ElementRenderer = memo(function ElementRenderer({
     <div
       style={{
         position: "absolute",
-        left: pct(el.x, BASE_W), top: pct(el.y, BASE_H),
-        width: pct(el.width, BASE_W), height: pct(el.height, BASE_H),
+        left: pct(el.x, baseW), top: pct(el.y, baseH),
+        width: pct(el.width, baseW), height: pct(el.height, baseH),
         transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
         opacity: el.opacity, zIndex: el.zIndex + 10,
         ...(isEditor ? { cursor: el.locked ? "default" : "move" } : {}),
@@ -149,9 +151,9 @@ const ElementRenderer = memo(function ElementRenderer({
 // ── Inline editing textarea ──
 
 function EditingTextarea({
-  el, scale, editText, onEditTextChange, onFinishEditing,
+  el, baseW, baseH, scale, editText, onEditTextChange, onFinishEditing,
 }: {
-  el: CanvasElement; scale: number; editText?: string;
+  el: CanvasElement; baseW: number; baseH: number; scale: number; editText?: string;
   onEditTextChange?: (text: string) => void; onFinishEditing?: () => void;
 }) {
   return (
@@ -167,8 +169,8 @@ function EditingTextarea({
       autoFocus
       className="absolute z-[100] resize-none overflow-hidden bg-transparent border-2 border-primary rounded outline-none"
       style={{
-        left: pct(el.x, BASE_W), top: pct(el.y, BASE_H),
-        width: pct(el.width, BASE_W), height: pct(el.height, BASE_H),
+        left: pct(el.x, baseW), top: pct(el.y, baseH),
+        width: pct(el.width, baseW), height: pct(el.height, baseH),
         fontSize: scale ? `${scale * ((el as any).fontSize || 24)}px` : `${(el as any).fontSize || 24}px`,
         fontFamily: (el as any).fontFamily || "Inter, sans-serif",
         fontWeight: (el as any).fontWeight || "normal",
@@ -204,7 +206,9 @@ export function BannerRenderer({
     startFontSize: number; startLineHeight: number; startLetterSpacing: number;
   } | null>(null);
 
-  const scale = containerWidth ? containerWidth / BASE_W : 1;
+  const baseW = data.width || BASE_W;
+  const baseH = data.height || BASE_H;
+  const scale = containerWidth ? containerWidth / baseW : 1;
 
   const handleCallbackRef = useRef(onElementChange);
   handleCallbackRef.current = onElementChange;
@@ -314,39 +318,27 @@ export function BannerRenderer({
       style={{
         position: "relative", overflow: "hidden", ...bgStyle,
         ...(isEditor
-          ? { width: "100%", maxWidth: deviceSizes[device]?.maxWidth || "1440px", margin: "0 auto", aspectRatio: `${BASE_W} / ${BASE_H}` }
-          : { width: "100%", height: "100%" }),
+          ? { width: "100%", maxWidth: deviceSizes[device]?.maxWidth || "1920px", margin: "0 auto", aspectRatio: `${BASE_W} / ${BASE_H}` }
+          : { width: "100%", height: "100%", aspectRatio: `${BASE_W} / ${BASE_H}` }),
       }}
     >
       {background.type === "image" && background.imageUrl && (
-        <>
-          {/* Capa de fondo: misma imagen, ampliada y desenfocada, rellena las franjas */}
-          <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-            <Image
-              src={background.imageUrl}
-              alt=""
-              fill
-              className="object-cover scale-110 blur-2xl opacity-60"
-              priority
-              sizes="100vw"
-            />
-          </div>
-          {/* Capa nítida: la imagen real, completa, sin recortes */}
-          <Image
-            src={background.imageUrl}
-            alt=""
-            fill
-            className="object-contain relative"
-            priority
-            sizes="100vw"
-          />
-        </>
+        <Image
+          src={background.imageUrl}
+          alt=""
+          fill
+          className="object-cover object-center"
+          priority
+          sizes="100vw"
+        />
       )}
 
       {visibleElements.map((el) => (
         <ElementRenderer
           key={el.id}
           el={el}
+          baseW={baseW}
+          baseH={baseH}
           isSelected={el.id === selectedId}
           isEditing={el.id === editingId}
           isEditor={isEditor}
@@ -361,6 +353,8 @@ export function BannerRenderer({
       {editingEl && (
         <EditingTextarea
           el={editingEl}
+          baseW={baseW}
+          baseH={baseH}
           scale={scale}
           editText={editText}
           onEditTextChange={onEditTextChange}

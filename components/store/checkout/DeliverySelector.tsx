@@ -38,7 +38,7 @@ export function DeliverySelector({ selected, onChange }: Props) {
                     <Store className={selected === "PICKUP" ? "text-primary" : "text-gray-400"} size={22} />
                     <div>
                         <p className="font-bold text-sm text-gray-900">Recojo en Tienda</p>
-                        <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-wide">Gratis local Trujillo</p>
+                        <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-wide">Gratis · Elige tu sede</p>
                     </div>
                 </button>
             </div>

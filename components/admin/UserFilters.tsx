@@ -52,10 +52,10 @@ export function UserFilters() {
           defaultValue={searchParams.get("role") || "ALL"}
         >
           <option value="ALL">Todos los roles</option>
-          <option value="ADMIN">Admin</option>
+          <option value="ADMIN">Administrador</option>
           <option value="VENDEDOR">Vendedor</option>
-          <option value="DISTRIBUIDOR">Distribuidor</option>
-          <option value="CLIENTE">Cliente</option>
+          <option value="DISTRIBUIDOR">Cliente Mayorista</option>
+          <option value="CLIENTE">Cliente Minorista</option>
         </select>
       </div>
 
@@ -69,7 +69,7 @@ export function UserFilters() {
         >
           <option value="ALL">Todos los estados</option>
           <option value="ACTIVE">Activos</option>
-          <option value="INACTIVE">Inactivos</option>
+          <option value="INACTIVE">Eliminados / Inactivos</option>
         </select>
       </div>
 

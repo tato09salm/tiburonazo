@@ -25,9 +25,36 @@ const DEVICES: { key: Device; label: string }[] = [
 
 const INITIAL_BG: CanvasBackground = { type: "color", color: "#1a1a2e" };
 
+function normalizeElementsToCanvas(initialData?: CanvasSlideData | null): CanvasElement[] {
+  if (!initialData?.elements?.length) return [];
+  const oldW = initialData.width || CANVAS_WIDTH;
+  const oldH = initialData.height || CANVAS_HEIGHT;
+  if (oldW === CANVAS_WIDTH && oldH === CANVAS_HEIGHT) {
+    return initialData.elements;
+  }
+  const sx = CANVAS_WIDTH / oldW;
+  const sy = CANVAS_HEIGHT / oldH;
+  return initialData.elements.map((el) => {
+    const scaled: any = {
+      ...el,
+      x: Math.round(el.x * sx),
+      y: Math.round(el.y * sy),
+      width: Math.round(el.width * sx),
+      height: Math.round(el.height * sy),
+    };
+    if (typeof scaled.fontSize === "number") {
+      scaled.fontSize = Math.round(scaled.fontSize * sx);
+    }
+    if (typeof scaled.borderRadius === "number") {
+      scaled.borderRadius = Math.round(scaled.borderRadius * sx);
+    }
+    return scaled as CanvasElement;
+  });
+}
+
 export function CanvasEditor({ initialData, onChange }: Props) {
   const [elements, setElements] = useState<CanvasElement[]>(
-    () => (initialData?.elements?.length ? initialData.elements : [])
+    () => normalizeElementsToCanvas(initialData)
   );
   const [background, setBackground] = useState<CanvasBackground>(
     () => initialData?.background || INITIAL_BG
@@ -223,7 +250,7 @@ export function CanvasEditor({ initialData, onChange }: Props) {
               <>
                 <BgUploader currentUrl={background.imageUrl}
                   onUrl={(url) => handleBgChange({ ...background, imageUrl: url })} />
-                <p className="text-[10px] text-gray-400 text-center leading-tight">Recomendado: 1440×720px</p>
+                <p className="text-[10px] text-gray-400 text-center leading-tight">Dimensiones exactas: 1920×950px</p>
               </>
             )}
           </div>

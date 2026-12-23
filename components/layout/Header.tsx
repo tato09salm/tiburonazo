@@ -8,6 +8,8 @@ import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
+import { ROLE_LABELS } from "@/lib/role-labels";
+import type { Role } from "@prisma/client";
 
 interface Section {
   id: string;
@@ -40,6 +42,7 @@ interface Props {
 export function Header({ initialSections = [] }: Props) {
   const router = useRouter();
   const count = useCartStore((s) => s.count());
+  const openCart = useCartStore((s) => s.openCart);
   const { data: session } = useSession();
 
   // Estados para UI
@@ -219,15 +222,20 @@ export function Header({ initialSections = [] }: Props) {
             )}
           </div>
 
-          {/* Carrito con Fix de Hidratación */}
-          <Link href="/carrito" className="relative p-2 rounded-lg hover:bg-[#CCECFB] text-gray-600 hover:text-[#11ABC4] transition-colors">
+          {/* Carrito (Drawer deslizable) con Fix de Hidratación */}
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label="Abrir carrito de compras"
+            className="relative p-2 rounded-lg hover:bg-[#CCECFB] text-gray-600 hover:text-[#11ABC4] transition-colors cursor-pointer"
+          >
             <ShoppingCart size={26} />
             {mounted && count > 0 && (
               <span className="absolute top-0 right-0 bg-[#11ABC4] text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold border-2 border-white animate-in zoom-in duration-300">
                 {count > 9 ? "9+" : count}
               </span>
             )}
-          </Link>
+          </button>
 
           {/* Usuario / Sesión */}
           {session ? (
@@ -235,8 +243,15 @@ export function Header({ initialSections = [] }: Props) {
               <button className="p-2 rounded-lg hover:bg-[#CCECFB] text-gray-600 hover:text-[#11ABC4] transition-colors">
                 <User size={26} />
               </button>
-              <div className="absolute right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-slate-100 min-w-[160px] py-1 z-50 hidden group-hover:block">
-                <p className="px-4 py-2 text-xs text-gray-500 border-b">{[session.user?.firstName, session.user?.lastName].filter(Boolean).join(" ")}</p>
+              <div className="absolute right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-slate-100 min-w-[180px] py-1 z-50 hidden group-hover:block">
+                <div className="px-4 py-2 border-b">
+                  <p className="text-xs font-semibold text-gray-800 truncate">{[session.user?.firstName, session.user?.lastName].filter(Boolean).join(" ") || session.user?.email}</p>
+                  {(session.user as { role?: Role })?.role && (
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-primary mt-0.5">
+                      {ROLE_LABELS[(session.user as { role: Role }).role]}
+                    </p>
+                  )}
+                </div>
                 {((session.user as any)?.role === "ADMIN" || (session.user as any)?.role === "VENDEDOR") && (
                   <Link href="/admin/dashboard" className="block px-4 py-2 text-sm hover:bg-[#CCECFB] text-[#11ABC4] font-semibold">Admin Panel</Link>
                 )}

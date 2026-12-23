@@ -74,8 +74,8 @@ export const FONT_GROUPS: Record<string, string[]> = {
 
 export const DEFAULT_FONTS = Object.values(FONT_GROUPS).flat();
 
-export const CANVAS_WIDTH = 1440;
-export const CANVAS_HEIGHT = 720;
+export const CANVAS_WIDTH = 1920;
+export const CANVAS_HEIGHT = 950;
 
 let counter = 0;
 export function generateId(): string {
@@ -87,10 +87,10 @@ export function createDefaultText(): CanvasTextElement {
   return {
     id: generateId(),
     type: "text",
-    x: 100,
-    y: 100,
-    width: 400,
-    height: 60,
+    x: 130,
+    y: 130,
+    width: 540,
+    height: 80,
     rotation: 0,
     zIndex: 1,
     opacity: 1,
@@ -98,7 +98,7 @@ export function createDefaultText(): CanvasTextElement {
     locked: false,
     text: "Texto",
     fontFamily: "Bebas Neue",
-    fontSize: 48,
+    fontSize: 64,
     fontWeight: "700",
     fontStyle: "",
     textColor: "#FFFFFF",
@@ -112,10 +112,10 @@ export function createDefaultButton(): CanvasButtonElement {
   return {
     id: generateId(),
     type: "button",
-    x: 100,
-    y: 300,
-    width: 200,
-    height: 56,
+    x: 130,
+    y: 400,
+    width: 280,
+    height: 72,
     rotation: 0,
     zIndex: 1,
     opacity: 1,
@@ -125,8 +125,8 @@ export function createDefaultButton(): CanvasButtonElement {
     url: "",
     backgroundColor: "#11ABC4",
     textColor: "#FFFFFF",
-    borderRadius: 12,
-    fontSize: 18,
+    borderRadius: 14,
+    fontSize: 24,
     fontWeight: "700",
     fontFamily: "Nunito",
     paddingX: 24,
@@ -138,10 +138,10 @@ export function createDefaultImage(src: string, isGif = false): CanvasImageEleme
   return {
     id: generateId(),
     type: isGif ? "gif" : "image",
-    x: 900,
-    y: 100,
-    width: 400,
-    height: 500,
+    x: 1200,
+    y: 130,
+    width: 520,
+    height: 650,
     rotation: 0,
     zIndex: 1,
     opacity: 1,

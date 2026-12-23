@@ -2,6 +2,30 @@ export const SITE_NAME = "Tiburonazo";
 export const SITE_DESCRIPTION = "Tu tienda de natación y accesorios acuáticos";
 export const SITE_URL = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
+// Feature flag para ocultar sin eliminar la pasarela online (Mercado Pago / Culqi)
+export const ENABLE_ONLINE_PAYMENT_GATEWAY =
+  process.env.NEXT_PUBLIC_ENABLE_CARD_GATEWAY === "true";
+
+// Normaliza celular peruano (si tiene 9 dígitos, antepone 51)
+export function normalizeWhatsAppNumber(raw?: string | null): string {
+  const digits = (raw || "").replace(/\D/g, "");
+  if (digits.length === 9 && digits.startsWith("9")) {
+    return `51${digits}`;
+  }
+  return digits;
+}
+
+export const WHATSAPP_SALES_NUMBER = normalizeWhatsAppNumber(
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+);
+
+export const ORDER_RESERVATION_HOURS = 2;
+
+export const PROFORMA_COMPANY_NAME =
+  process.env.PROFORMA_COMPANY_NAME || "TIBURONAZO AQUATIC STORE S.A.C.";
+export const PROFORMA_COMPANY_RUC =
+  process.env.PROFORMA_COMPANY_RUC || "20601234567";
+
 export const BRAND_COLORS = {
   primary: "#11ABC4",
   secondary: "#00D4DD",

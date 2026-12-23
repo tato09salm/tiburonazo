@@ -1,12 +1,24 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { PaymentMethod, MoveType, Prisma, Role } from "@prisma/client";
+import { PaymentMethod, MoveType, Prisma, Role, WholesaleStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
-import { userSchema } from "@/lib/validations/user";
+import { userSchema, updateUserSchema } from "@/lib/validations/user";
+import {
+  sendWholesaleApprovedEmail,
+  sendWholesaleRejectedEmail,
+} from "@/lib/mail";
+
+async function requireAdmin() {
+  const session = await auth();
+  if (!session?.user?.id || session.user.role !== "ADMIN") {
+    throw new Error("Acceso denegado: solo el administrador puede realizar esta acción");
+  }
+  return session;
+}
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
@@ -442,29 +454,37 @@ export async function cancelSale(saleId: string) {
   }
 }
 
-// ─── Users ────────────────────────────────────────────────────────────────────
+// ─── Users (Solo ADMIN) ───────────────────────────────────────────────────────
 
 export async function createUser(rawContent: unknown) {
-  // Validamos los datos recibidos con el nuevo esquema
-  const result = userSchema.safeParse(rawContent);
+  await requireAdmin();
 
+  const result = userSchema.safeParse(rawContent);
   if (!result.success) {
-    throw new Error("Datos de usuario inválidos");
+    throw new Error(result.error.issues[0]?.message || "Datos de usuario inválidos");
   }
 
   const { firstName, lastName, email, password, role } = result.data;
   const normalizedEmail = email.toLowerCase().trim();
 
+  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+  if (existing) {
+    throw new Error("Este correo electrónico ya está registrado.");
+  }
+
   const hashed = await bcrypt.hash(password, 10);
 
   const user = await prisma.user.create({
     data: {
-      firstName: firstName || null, // Guardará null si viene vacío desde el registro
-      lastName: lastName || null,   // Guardará null si viene vacío desde el registro
+      firstName: firstName?.trim() || null,
+      lastName: lastName?.trim() || null,
       email: normalizedEmail,
       password: hashed,
-      role
-    }
+      role,
+      wholesaleStatus:
+        role === Role.DISTRIBUIDOR ? WholesaleStatus.APPROVED : WholesaleStatus.NONE,
+      isActive: true,
+    },
   });
 
   revalidatePath("/admin/users");
@@ -472,13 +492,19 @@ export async function createUser(rawContent: unknown) {
 }
 
 export async function toggleUserStatus(id: string, currentStatus: boolean) {
+  const session = await requireAdmin();
+
+  if (session.user.id === id && currentStatus) {
+    throw new Error("No puedes desactivar tu propia cuenta de administrador.");
+  }
+
   try {
     await prisma.user.update({
       where: { id },
       data: { isActive: !currentStatus },
     });
     revalidatePath("/admin/users");
-  } catch (error) {
+  } catch {
     throw new Error("No se pudo actualizar el estado del usuario");
   }
 }
@@ -487,15 +513,20 @@ export async function toggleUserStatus(id: string, currentStatus: boolean) {
  * Cambia el rol de un usuario (solo ADMIN).
  */
 export async function updateUserRole(id: string, role: Role) {
-  const session = await auth();
-  if ((session?.user as { role?: string })?.role !== "ADMIN") {
-    throw new Error("No autorizado para cambiar roles");
+  const session = await requireAdmin();
+
+  if (session.user.id === id && role !== Role.ADMIN) {
+    throw new Error("No puedes quitarte el rol de administrador a ti mismo.");
   }
 
   try {
     await prisma.user.update({
       where: { id },
-      data: { role },
+      data: {
+        role,
+        wholesaleStatus:
+          role === Role.DISTRIBUIDOR ? WholesaleStatus.APPROVED : WholesaleStatus.NONE,
+      },
     });
     revalidatePath("/admin/users");
   } catch {
@@ -503,43 +534,266 @@ export async function updateUserRole(id: string, role: Role) {
   }
 }
 
+/**
+ * Actualiza los datos y rol de un usuario existente (solo ADMIN).
+ */
+export async function updateUser(id: string, rawContent: unknown) {
+  const session = await requireAdmin();
+
+  const result = updateUserSchema.safeParse(rawContent);
+  if (!result.success) {
+    throw new Error(result.error.issues[0]?.message || "Datos inválidos");
+  }
+
+  const { firstName, lastName, email, phone, role, password } = result.data;
+  const normalizedEmail = email.toLowerCase().trim();
+
+  if (session.user.id === id && role !== Role.ADMIN) {
+    throw new Error("No puedes quitarte el rol de administrador a ti mismo.");
+  }
+
+  const existingEmailUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: { id: true },
+  });
+  if (existingEmailUser && existingEmailUser.id !== id) {
+    throw new Error("Ya existe otro usuario con ese correo electrónico.");
+  }
+
+  const dataToUpdate: Prisma.UserUpdateInput = {
+    firstName: firstName?.trim() || null,
+    lastName: lastName?.trim() || null,
+    email: normalizedEmail,
+    phone: phone?.trim() || null,
+    role,
+    wholesaleStatus:
+      role === Role.DISTRIBUIDOR ? WholesaleStatus.APPROVED : WholesaleStatus.NONE,
+  };
+
+  if (password && password.length >= 8) {
+    dataToUpdate.password = await bcrypt.hash(password, 10);
+  }
+
+  await prisma.user.update({
+    where: { id },
+    data: dataToUpdate,
+  });
+
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/users/solicitudes");
+  return { success: true };
+}
+
+/**
+ * Aprueba y habilita la cuenta de un Cliente Mayorista (solo ADMIN)
+ * y le envía automáticamente un correo electrónico confirmando su habilitación.
+ */
+export async function approveWholesaleUser(userId: string) {
+  const session = await requireAdmin();
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { wholesaleApplication: true },
+  });
+
+  if (!target) {
+    throw new Error("Usuario no encontrado");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        role: Role.DISTRIBUIDOR,
+        wholesaleStatus: WholesaleStatus.APPROVED,
+        isActive: true,
+      },
+    });
+
+    if (target.wholesaleApplication) {
+      await tx.wholesaleApplication.update({
+        where: { userId },
+        data: {
+          reviewedAt: new Date(),
+          reviewedById: session.user.id,
+        },
+      });
+    }
+  });
+
+  const fullName =
+    [target.firstName, target.lastName].filter(Boolean).join(" ") || target.email;
+
+  let emailSent = true;
+  let emailError: string | undefined;
+  try {
+    await sendWholesaleApprovedEmail({
+      fullName,
+      email: target.email,
+    });
+  } catch (err: any) {
+    emailSent = false;
+    emailError = err?.message || "Error al enviar correo";
+    console.error("Cuenta mayorista aprobada, pero falló el envío de correo de notificación:", err);
+  }
+
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/users/solicitudes");
+  return { success: true, emailSent, email: target.email, emailError };
+}
+
+/**
+ * Rechaza la solicitud de un Cliente Mayorista (solo ADMIN).
+ */
+export async function rejectWholesaleUser(userId: string, reason?: string) {
+  const session = await requireAdmin();
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { wholesaleApplication: true },
+  });
+
+  if (!target) {
+    throw new Error("Usuario no encontrado");
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        wholesaleStatus: WholesaleStatus.REJECTED,
+        isActive: false,
+      },
+    });
+
+    if (target.wholesaleApplication) {
+      await tx.wholesaleApplication.update({
+        where: { userId },
+        data: {
+          reviewedAt: new Date(),
+          reviewedById: session.user.id,
+        },
+      });
+    }
+  });
+
+  const fullName =
+    [target.firstName, target.lastName].filter(Boolean).join(" ") || target.email;
+
+  let emailSent = true;
+  try {
+    await sendWholesaleRejectedEmail({
+      fullName,
+      email: target.email,
+      reason,
+    });
+  } catch (err) {
+    emailSent = false;
+    console.error("Solicitud rechazada, pero falló el envío de correo:", err);
+  }
+
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/users/solicitudes");
+  return { success: true, emailSent, email: target.email };
+}
+
+/**
+ * Lista las solicitudes de Clientes Mayoristas (solo ADMIN).
+ */
+export async function getWholesaleRequests(
+  statusFilter: "PENDING" | "APPROVED" | "REJECTED" | "ALL" = "PENDING"
+) {
+  await requireAdmin();
+
+  const statusWhere: Prisma.UserWhereInput =
+    statusFilter === "ALL"
+      ? {
+          OR: [
+            { wholesaleApplication: { isNot: null } },
+            { wholesaleStatus: { in: [WholesaleStatus.PENDING, WholesaleStatus.REJECTED] } },
+          ],
+        }
+      : {
+          wholesaleStatus: statusFilter,
+          ...(statusFilter === "APPROVED" ? { wholesaleApplication: { isNot: null } } : {}),
+        };
+
+  const [requests, pendingCount, approvedCount, rejectedCount] = await Promise.all([
+    prisma.user.findMany({
+      where: statusWhere,
+      orderBy: { createdAt: "desc" },
+      include: { wholesaleApplication: true },
+    }),
+    prisma.user.count({ where: { wholesaleStatus: WholesaleStatus.PENDING } }),
+    prisma.user.count({
+      where: {
+        wholesaleStatus: WholesaleStatus.APPROVED,
+        wholesaleApplication: { isNot: null },
+      },
+    }),
+    prisma.user.count({ where: { wholesaleStatus: WholesaleStatus.REJECTED } }),
+  ]);
+
+  return {
+    requests,
+    pendingCount,
+    approvedCount,
+    rejectedCount,
+  };
+}
+
 export async function getUsers(
   page: number = 1,
-  pageSize: number = 5,
+  pageSize: number = 10,
   search?: string,
   role?: string,
   status?: string
 ) {
-  const skip = (page - 1) * pageSize;
-  const where: any = {};
+  await requireAdmin();
 
-  // Modificado para que busque tanto en firstName como en lastName en lugar de name
+  const skip = (page - 1) * pageSize;
+  const where: Prisma.UserWhereInput = {
+    wholesaleStatus: { notIn: [WholesaleStatus.PENDING, WholesaleStatus.REJECTED] },
+  };
+
   if (search) {
     where.OR = [
-      { firstName: { contains: search, mode: 'insensitive' } },
-      { lastName: { contains: search, mode: 'insensitive' } },
-      { email: { contains: search, mode: 'insensitive' } },
+      { firstName: { contains: search, mode: "insensitive" } },
+      { lastName: { contains: search, mode: "insensitive" } },
+      { email: { contains: search, mode: "insensitive" } },
     ];
   }
-  if (role && role !== "ALL") where.role = role;
-  if (status && status !== "ALL") where.isActive = status === "ACTIVE";
+  if (role && role !== "ALL") where.role = role as Role;
+  if (status && status !== "ALL") {
+    if (status === "ACTIVE") where.isActive = true;
+    else if (status === "INACTIVE") where.isActive = false;
+  }
 
-  const [users, filteredTotal, globalCount] = await Promise.all([
+  const [users, filteredTotal, globalCount, pendingWholesaleCount] = await Promise.all([
     prisma.user.findMany({
       where,
       take: pageSize,
-      skip: skip,
+      skip,
       orderBy: { createdAt: "desc" },
+      include: { wholesaleApplication: true },
     }),
     prisma.user.count({ where }),
-    prisma.user.count(),
+    prisma.user.count({
+      where: {
+        wholesaleStatus: { notIn: [WholesaleStatus.PENDING, WholesaleStatus.REJECTED] },
+      },
+    }),
+    prisma.user.count({
+      where: { wholesaleStatus: WholesaleStatus.PENDING },
+    }),
   ]);
 
   return {
     users,
     totalPages: Math.ceil(filteredTotal / pageSize),
     totalFiltered: filteredTotal,
-    globalCount: globalCount
+    globalCount,
+    pendingWholesaleCount,
   };
 }
 

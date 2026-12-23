@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Role, WholesaleStatus } from "@prisma/client";
 import "next-auth";
 
 declare module "next-auth" {
@@ -10,6 +10,7 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       role: Role;
+      wholesaleStatus?: WholesaleStatus;
     };
   }
 }
@@ -20,5 +21,6 @@ declare module "next-auth/jwt" {
     role: Role;
     firstName?: string | null;
     lastName?: string | null;
+    wholesaleStatus?: WholesaleStatus;
   }
 }

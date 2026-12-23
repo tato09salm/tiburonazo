@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg"],
   allowedDevOrigins: [
     "172.29.112.1",
     "172.29.112.1:3000",

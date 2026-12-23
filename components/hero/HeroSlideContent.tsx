@@ -57,12 +57,12 @@ export function HeroSlideContent({
           <div className="absolute inset-0" style={{ backgroundColor }} />
         )}
         {backgroundImageUrl && (
-          <div className="absolute inset-x-0 top-0 bottom-6 sm:bottom-8 md:bottom-10 lg:bottom-12">
+          <div className="absolute inset-0">
             <Image
               src={backgroundImageUrl}
               alt=""
               fill
-              className="object-contain"
+              className="object-cover object-center"
               priority
               sizes={backgroundSizes}
             />

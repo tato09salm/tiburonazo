@@ -1,17 +1,26 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
-import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+import { Role, WholesaleStatus } from "@prisma/client";
+import {
+  getCompanyEmail,
+  sendPasswordResetEmail,
+  sendWholesaleRequestConfirmation,
+  sendWholesaleRequestToCompany,
+} from "@/lib/mail";
+import {
+  GOOGLE_ONBOARDING_COOKIE,
+  GoogleOnboardingPayload,
+  OneTimeLoginPayload,
+  signPayload,
+  verifyPayload,
+} from "@/lib/signed-token";
+import {
+  clientRegistrationSchema,
+  googleOnboardingSchema,
+} from "@/lib/validations/user";
 
 export async function sendPasswordResetCode(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
@@ -24,11 +33,9 @@ export async function sendPasswordResetCode(email: string) {
       return { error: "El correo electrónico no está asociado a ninguna cuenta" };
     }
 
-    // Generar código de 6 dígitos
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutos
 
-    // Guardar en la base de datos (borrando códigos anteriores para ese email)
     await prisma.passwordReset.deleteMany({
       where: { email: normalizedEmail },
     });
@@ -41,23 +48,7 @@ export async function sendPasswordResetCode(email: string) {
       },
     });
 
-    // Enviar correo
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to: normalizedEmail,
-      subject: "Código de recuperación de contraseña - TIBURONAZO",
-      html: `
-        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e1e1e1; border-radius: 10px;">
-          <h2 style="color: #11ABC4; text-align: center;">TIBURONAZO</h2>
-          <p>Has solicitado restablecer tu contraseña. Utiliza el siguiente código para continuar con el proceso:</p>
-          <div style="background-color: #f4f4f4; padding: 20px; text-align: center; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #333; margin: 20px 0; border-radius: 5px;">
-            ${code}
-          </div>
-          <p style="color: #666; font-size: 14px;">Este código expirará en 10 minutos.</p>
-          <p style="color: #666; font-size: 14px;">Si no solicitaste este cambio, puedes ignorar este mensaje.</p>
-        </div>
-      `,
-    });
+    await sendPasswordResetEmail(normalizedEmail, code);
 
     return { success: true };
   } catch (error) {
@@ -132,4 +123,227 @@ export async function resetPassword(email: string, code: string, newPassword: st
 export async function loginWithGoogle(redirectTo: string = "/") {
   const { signIn } = await import("@/lib/auth");
   await signIn("google", { redirectTo });
+}
+
+export async function getGoogleOnboardingData(): Promise<GoogleOnboardingPayload | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(GOOGLE_ONBOARDING_COOKIE)?.value;
+  return verifyPayload<GoogleOnboardingPayload>(token);
+}
+
+export async function cancelGoogleOnboarding() {
+  const cookieStore = await cookies();
+  cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
+}
+
+/**
+ * Completa el registro de un cliente que llegó mediante Google OAuth,
+ * luego de elegir si desea ser Cliente Minorista o Cliente Mayorista (Socio).
+ */
+export async function completeGoogleOnboarding(rawInput: unknown) {
+  const googleData = await getGoogleOnboardingData();
+  if (!googleData) {
+    return { error: "Tu sesión de registro con Google expiró. Por favor vuelve a intentarlo." };
+  }
+
+  const parsed = googleOnboardingSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]?.message || "Verifica los campos ingresados.";
+    return { error: firstIssue };
+  }
+
+  const data = parsed.data;
+  const email = googleData.email.trim().toLowerCase();
+
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    const cookieStore = await cookies();
+    cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
+    return { error: "Este correo ya cuenta con un registro previo. Intenta iniciar sesión." };
+  }
+
+  const randomPasswordHash = await bcrypt.hash(globalThis.crypto.randomUUID(), 10);
+  const firstName = data.firstName.trim();
+  const lastName = (data.lastName || "").trim();
+  const fullName = [firstName, lastName].filter(Boolean).join(" ") || email;
+
+  if (data.clientType === "MINORISTA") {
+    const newUser = await prisma.user.create({
+      data: {
+        email,
+        firstName,
+        lastName: lastName || null,
+        image: googleData.image || null,
+        phone: data.phone?.trim() || null,
+        password: randomPasswordHash,
+        role: Role.CLIENTE,
+        wholesaleStatus: WholesaleStatus.NONE,
+        isActive: true,
+      },
+    });
+
+    const cookieStore = await cookies();
+    cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
+
+    const loginToken = await signPayload<OneTimeLoginPayload>(
+      {
+        purpose: "google_onboarding_login",
+        userId: newUser.id,
+        email: newUser.email,
+      },
+      60 // válido solo 60 segundos
+    );
+
+    return {
+      success: true,
+      clientType: "MINORISTA" as const,
+      loginToken,
+    };
+  }
+
+  // Cliente MAYORISTA (Socio Distribuidor): requiere aprobación del administrador
+  await prisma.user.create({
+    data: {
+      email,
+      firstName,
+      lastName: lastName || null,
+      image: googleData.image || null,
+      phone: data.phone.trim(),
+      password: randomPasswordHash,
+      role: Role.DISTRIBUIDOR,
+      wholesaleStatus: WholesaleStatus.PENDING,
+      isActive: false,
+      wholesaleApplication: {
+        create: {
+          businessName: data.businessName?.trim() || null,
+          document: data.document.trim(),
+          phone: data.phone.trim(),
+          city: data.city?.trim() || null,
+          message: data.message?.trim() || null,
+        },
+      },
+    },
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
+
+  let emailSent = true;
+  try {
+    await sendWholesaleRequestToCompany({
+      fullName,
+      email,
+      phone: data.phone.trim(),
+      document: data.document.trim(),
+      businessName: data.businessName?.trim() || null,
+      city: data.city?.trim() || null,
+      message: data.message?.trim() || null,
+    });
+    await sendWholesaleRequestConfirmation({ fullName, email }).catch((err) => {
+      console.warn("No se pudo enviar correo de confirmación al solicitante:", err);
+    });
+  } catch (err) {
+    console.error("Error al enviar correo de solicitud mayorista a la empresa:", err);
+    emailSent = false;
+  }
+
+  return {
+    success: true,
+    clientType: "MAYORISTA" as const,
+    emailSent,
+    companyEmail: getCompanyEmail(),
+  };
+}
+
+/**
+ * Registro público con correo y contraseña únicamente para clientes (Minorista o Mayorista).
+ * Nunca permite crear ADMIN ni VENDEDOR.
+ */
+export async function registerClientWithPassword(rawInput: unknown) {
+  const parsed = clientRegistrationSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0]?.message || "Datos inválidos";
+    return { error: firstIssue };
+  }
+
+  const data = parsed.data;
+  const email = data.email.trim().toLowerCase();
+
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    return { error: "Este correo ya está registrado" };
+  }
+
+  const hashedPassword = await bcrypt.hash(data.password, 10);
+  const firstName = data.firstName?.trim() || null;
+  const lastName = data.lastName?.trim() || null;
+  const fullName = [firstName, lastName].filter(Boolean).join(" ") || email;
+
+  if (data.clientType === "MINORISTA") {
+    await prisma.user.create({
+      data: {
+        email,
+        firstName,
+        lastName,
+        password: hashedPassword,
+        role: Role.CLIENTE,
+        wholesaleStatus: WholesaleStatus.NONE,
+        isActive: true,
+      },
+    });
+
+    return {
+      success: true,
+      clientType: "MINORISTA" as const,
+    };
+  }
+
+  // Mayorista con formulario manual
+  await prisma.user.create({
+    data: {
+      email,
+      firstName,
+      lastName,
+      phone: data.phone.trim(),
+      password: hashedPassword,
+      role: Role.DISTRIBUIDOR,
+      wholesaleStatus: WholesaleStatus.PENDING,
+      isActive: false,
+      wholesaleApplication: {
+        create: {
+          businessName: data.businessName?.trim() || null,
+          document: data.document.trim(),
+          phone: data.phone.trim(),
+          city: data.city?.trim() || null,
+          message: data.message?.trim() || null,
+        },
+      },
+    },
+  });
+
+  let emailSent = true;
+  try {
+    await sendWholesaleRequestToCompany({
+      fullName,
+      email,
+      phone: data.phone.trim(),
+      document: data.document.trim(),
+      businessName: data.businessName?.trim() || null,
+      city: data.city?.trim() || null,
+      message: data.message?.trim() || null,
+    });
+    await sendWholesaleRequestConfirmation({ fullName, email }).catch((err) => {
+      console.warn("No se pudo enviar correo de confirmación al solicitante:", err);
+    });
+  } catch (err) {
+    console.error("Error al enviar correo de solicitud mayorista a la empresa:", err);
+    emailSent = false;
+  }
+
+  return {
+    success: true,
+    clientType: "MAYORISTA" as const,
+    emailSent,
+    companyEmail: getCompanyEmail(),
+  };
 }

@@ -1,6 +1,12 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+
+const VENDOR_ALLOWED_ADMIN_PREFIXES = [
+  "/admin/dashboard",
+  "/admin/inventory",
+  "/admin/sales",
+  "/admin/orders",
+];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -15,10 +21,22 @@ export default auth((req) => {
     if (role !== "ADMIN" && role !== "VENDEDOR") {
       return NextResponse.redirect(new URL("/", req.url));
     }
+    if (role === "VENDEDOR" && pathname !== "/admin") {
+      const allowed = VENDOR_ALLOWED_ADMIN_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+      );
+      if (!allowed) {
+        return NextResponse.redirect(new URL("/admin/dashboard", req.url));
+      }
+    }
   }
 
-  // Protect checkout/account
-  if (pathname.startsWith("/checkout") || pathname.startsWith("/cuenta")) {
+  // Protect checkout/account/order tracking
+  if (
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/cuenta") ||
+    pathname.startsWith("/pedido")
+  ) {
     if (!session) {
       return NextResponse.redirect(new URL("/login?redirect=" + pathname, req.url));
     }
@@ -28,5 +46,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/admin/:path*", "/checkout/:path*", "/cuenta/:path*"],
+  matcher: ["/admin/:path*", "/checkout/:path*", "/cuenta/:path*", "/pedido/:path*"],
 };

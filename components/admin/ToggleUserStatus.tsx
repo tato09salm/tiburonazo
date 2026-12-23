@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toggleUserStatus } from "@/actions/admin.actions";
 import { Power, PowerOff, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 interface Props {
   id: string;
@@ -10,12 +12,17 @@ interface Props {
 }
 
 export function ToggleUserStatus({ id, isActive }: Props) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const handleToggle = async () => {
     setLoading(true);
     try {
       await toggleUserStatus(id, isActive);
+      toast.success(isActive ? "Usuario desactivado" : "Usuario activado");
+      router.refresh();
+    } catch (err: any) {
+      toast.error(err?.message || "No se pudo actualizar el estado del usuario");
     } finally {
       setLoading(false);
     }

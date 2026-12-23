@@ -1,8 +1,8 @@
 import type { CanvasElement, CanvasSlideData, CanvasBackground } from "@/components/admin/hero/canvas/types";
 import { CANVAS_WIDTH, CANVAS_HEIGHT } from "@/components/admin/hero/canvas/types";
 
-export const BASE_W = 1440;
-export const BASE_H = 720;
+export const BASE_W = 1920;
+export const BASE_H = 950;
 
 export const CORNER_HANDLES = new Set(["top-left", "top-right", "bottom-left", "bottom-right"]);
 

@@ -21,7 +21,7 @@ const NAV = [
   { label: "Tallas", href: "/admin/sizes", icon: Ruler, roles: ["ADMIN"] },
   { label: "Inventario", href: "/admin/inventory", icon: Warehouse, roles: ["ADMIN", "VENDEDOR"] },
   { label: "Ventas", href: "/admin/sales", icon: BarChart3, roles: ["ADMIN", "VENDEDOR"] },
-  { label: "Pedidos", href: "/admin/orders", icon: ShoppingBag, roles: ["ADMIN"] },
+  { label: "Pedidos", href: "/admin/orders", icon: ShoppingBag, roles: ["ADMIN", "VENDEDOR"] },
   { label: "Usuarios", href: "/admin/users", icon: Users, roles: ["ADMIN"] },
 ];
 

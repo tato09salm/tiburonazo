@@ -7,23 +7,42 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  firstName String?
-  lastName  String?
-  email     String    @unique
-  password  String
-  image     String?
-  role      Role      @default(CLIENTE)
-  phone     String?
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  addresses Address[]
-  orders    Order[]
-  sales     Sale[]    @relation("VendedorSales")
-  accounts  Account[]
+  id                   String                @id @default(cuid())
+  firstName            String?
+  lastName             String?
+  email                String                @unique
+  password             String
+  image                String?
+  role                 Role                  @default(CLIENTE)
+  wholesaleStatus      WholesaleStatus       @default(NONE)
+  phone                String?
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  addresses            Address[]
+  orders               Order[]
+  sales                Sale[]                @relation("VendedorSales")
+  accounts             Account[]
+  wholesaleApplication WholesaleApplication?
 
   @@map("users")
+}
+
+model WholesaleApplication {
+  id           String    @id @default(cuid())
+  userId       String    @unique
+  businessName String?
+  document     String
+  phone        String
+  city         String?
+  message      String?
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wholesale_applications")
 }
 
 model Address {
@@ -225,28 +244,41 @@ enum DeliveryMethod {
 }
 
 model Order {
-  id             String         @id @default(cuid())
-  code           String         @unique
-  status         OrderStatus    @default(PENDIENTE)
-  deliveryMethod DeliveryMethod @default(SHIPPING)
-  paymentMethod  PaymentMethod?
-  total          Float
-  shippingCost   Float          @default(0)
-  firstName      String
-  lastName       String
-  phone          String
-  address        String
-  reference      String?
-  ubigeo         String // Guardamos el código de 6 dígitos
-  country        String         @default("Perú")
-  document       String // DNI o RUC
-  culqiChargeId       String?
-  mercadopagoPaymentId String?
-  createdAt           DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  userId         String
-  items          OrderItem[]
-  user           User           @relation(fields: [userId], references: [id])
+  id                     String         @id @default(cuid())
+  code                   String         @unique
+  status                 OrderStatus    @default(PENDIENTE_PAGO)
+  channel                String         @default("WHATSAPP")
+  deliveryMethod         DeliveryMethod @default(SHIPPING)
+  paymentMethod          PaymentMethod?
+  total                  Float
+  shippingCost           Float          @default(0)
+  firstName              String
+  lastName               String
+  phone                  String
+  address                String
+  reference              String?
+  ubigeo                 String // Guardamos el código de 6 dígitos
+  country                String         @default("Perú")
+  document               String // DNI o RUC
+  pickupStoreId          String?
+  pickupStoreName        String?
+  culqiChargeId          String?
+  mercadopagoPaymentId   String?
+  receiptUrl             String?
+  receiptUploadedAt      DateTime?
+  receiptRejectionReason String?
+  paymentOperationCode   String?
+  expiresAt              DateTime?
+  confirmedAt            DateTime?
+  confirmedById          String?
+  saleId                 String?
+  cancelledAt            DateTime?
+  cancelReason           String?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  userId                 String
+  items                  OrderItem[]
+  user                   User           @relation(fields: [userId], references: [id])
 
   @@map("orders")
 }
@@ -328,6 +360,13 @@ enum Role {
   DISTRIBUIDOR
 }
 
+enum WholesaleStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum Gender {
   ADULTO
   NINO
@@ -344,6 +383,9 @@ enum MoveType {
 
 enum OrderStatus {
   PENDIENTE
+  PENDIENTE_PAGO
+  POR_CONFIRMAR
+  COMPROBANTE_RECHAZADO
   PAGADO
   ENVIADO
   ENTREGADO

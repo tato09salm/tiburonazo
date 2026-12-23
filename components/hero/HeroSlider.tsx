@@ -145,7 +145,7 @@ export function HeroSlider({ slides }: HeroSliderProps) {
                 aria-roledescription="slide"
                 aria-label={`Slide ${idx + 1} de ${slides.length}`}
               >
-                <div className="w-full h-[50vh] bg-slate-100">
+                <div className="w-full aspect-[1920/950] bg-slate-900">
                   {slide.canvasData ? (
                     <BannerRenderer data={slide.canvasData} />
                   ) : (

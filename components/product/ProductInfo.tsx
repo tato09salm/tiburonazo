@@ -17,7 +17,7 @@ interface InfoProps {
 }
 
 export function ProductInfo({ product, selectedVariant, onVariantChange, resetGallery, hideHeader }: InfoProps) {
-  const { addItem } = useCart();
+  const { addItem, openCart } = useCart();
   const { data: session } = useSession();
   const userRole = (session?.user as { role?: string } | undefined)?.role;
   const effectivePrice = selectedVariant ? getEffectiveVariantPrice(selectedVariant, userRole) : null;
@@ -187,6 +187,7 @@ export function ProductInfo({ product, selectedVariant, onVariantChange, resetGa
                 stock,
               });
               setAdded(true);
+              openCart();
               setTimeout(() => setAdded(false), 2000);
             }}
             disabled={stock === 0}

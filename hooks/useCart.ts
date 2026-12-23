@@ -4,7 +4,19 @@ import { useCartStore } from "@/store/cartStore";
 import { CartItem } from "@/types";
 
 export function useCart() {
-  const { items, addItem, removeItem, updateQuantity, clearCart, total, count } = useCartStore();
+  const {
+    items,
+    isOpen,
+    openCart,
+    closeCart,
+    toggleCart,
+    addItem,
+    removeItem,
+    updateQuantity,
+    clearCart,
+    total,
+    count,
+  } = useCartStore();
 
   function add(item: CartItem) {
     addItem(item);
@@ -20,6 +32,10 @@ export function useCart() {
 
   return {
     items,
+    isOpen,
+    openCart,
+    closeCart,
+    toggleCart,
     addItem: add,
     removeItem: remove,
     updateQuantity: update,
