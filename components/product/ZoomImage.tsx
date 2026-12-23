@@ -29,7 +29,7 @@ export function ZoomImage({ src, alt, className, priority = false }: ZoomImagePr
       onMouseEnter={() => setShowZoom(true)}
       onMouseLeave={() => setShowZoom(false)}
       onMouseMove={handleMouseMove}
-      className={cn("relative overflow-hidden cursor-zoom-in bg-gray-50 w-full h-full", className)}
+      className={cn("relative overflow-hidden cursor-zoom-in bg-white w-full h-full", className)}
     >
       <Image
         src={src}
@@ -37,7 +37,7 @@ export function ZoomImage({ src, alt, className, priority = false }: ZoomImagePr
         fill
         sizes="(max-width: 768px) 100vw, 50vw"
         className={cn(
-          "object-cover transition-transform duration-500 ease-out",
+          "object-contain p-3 transition-transform duration-500 ease-out",
           showZoom ? "scale-[2.2]" : "scale-100"
         )}
         style={{ transformOrigin: showZoom ? `${position.x}% ${position.y}%` : "center" }}

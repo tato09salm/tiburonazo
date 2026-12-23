@@ -115,7 +115,7 @@ export async function getProducts(params: GetProductsParams = {}) {
           where: { isActive: true, ...(hasVariantFilter ? variantFilters : {}) },
           include: {
             sections: { select: { id: true, name: true, slug: true } },
-            color: { select: { id: true, name: true, hex: true } },
+            color: { select: { id: true, name: true, hex: true, swatchUrl: true } },
             size: { select: { id: true, label: true } },
             productImage: { select: { id: true, url: true } },
             images: {

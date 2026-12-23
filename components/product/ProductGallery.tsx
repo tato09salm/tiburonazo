@@ -119,8 +119,8 @@ export function ProductGallery({
             <div
               key={img.id}
               className={cn(
-                "relative bg-gray-50 overflow-hidden animate-in fade-in duration-500",
-                isLastAndImpar ? "col-span-2 aspect-[16/10]" : "aspect-[4/5]"
+                "relative bg-white border border-gray-100 rounded-2xl overflow-hidden animate-in fade-in duration-500",
+                isLastAndImpar ? "col-span-2 aspect-[4/3] max-h-[560px]" : "aspect-[4/5]"
               )}
             >
               <ZoomImage src={img.url} alt={productTitle} priority={i < 2} />

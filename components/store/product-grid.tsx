@@ -5,6 +5,7 @@ import { ProductCardComponent } from "./product-card";
 import { ProductGridSkeleton } from "@/components/common/Skeleton";
 import { InfiniteScroll } from "./infinite-scroll";
 import { useCallback } from "react";
+import { splitProductsByModel } from "@/lib/utils";
 
 interface Props {
   categorySlug?: string;
@@ -28,7 +29,8 @@ export function ProductGrid(props: Props) {
 
   if (isLoading) return <ProductGridSkeleton />;
 
-  const products = data?.pages.flatMap((p) => p.products) ?? [];
+  const rawProducts = data?.pages.flatMap((p) => p.products) ?? [];
+  const products = splitProductsByModel(rawProducts);
 
   if (!products.length) {
     return (

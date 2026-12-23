@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | undefined }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -18,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { slug } = await params;
+export default async function ProductPage({ params, searchParams }: Props) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
@@ -33,7 +34,11 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="max-w-7xl mx-auto px-4 py-1">
       {/* Pasamos los productos relacionados al cliente para que el sticky funcione */}
-      <ProductDetailClient product={product} relatedProducts={filteredRelated} />
+      <ProductDetailClient
+        product={product}
+        relatedProducts={filteredRelated}
+        initialModelo={query.modelo}
+      />
     </div>
   );
 }
