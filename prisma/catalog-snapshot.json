@@ -1,0 +1,4845 @@
+{
+  "exportedAt": "2026-12-23T02:01:19.266Z",
+  "categories": [
+    {
+      "name": "Calzado y sandalias",
+      "slug": "calzado-y-sandalias",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Cuidado personal y varios",
+      "slug": "cuidado-personal-y-varios",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Equipamiento y entrenamiento",
+      "slug": "equipamiento-y-entrenamiento",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Gorros",
+      "slug": "gorros",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Lentes",
+      "slug": "lentes",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Mochilas",
+      "slug": "mochilas",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Ropa y vestimenta",
+      "slug": "ropa-y-vestimenta",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Toallas y ponchos",
+      "slug": "toallas-y-ponchos",
+      "description": null,
+      "imageUrl": null
+    },
+    {
+      "name": "Trajes de baño",
+      "slug": "trajes-de-bano",
+      "description": null,
+      "imageUrl": null
+    }
+  ],
+  "brands": [
+    {
+      "name": "PROTEX",
+      "logoUrl": null
+    },
+    {
+      "name": "TIBURONAZO",
+      "logoUrl": null
+    },
+    {
+      "name": "WINNER",
+      "logoUrl": null
+    }
+  ],
+  "sections": [
+    {
+      "name": "Hombre",
+      "slug": "hombre",
+      "order": 1,
+      "isActive": true
+    },
+    {
+      "name": "Niña",
+      "slug": "nina",
+      "order": 2,
+      "isActive": true
+    },
+    {
+      "name": "Mujer",
+      "slug": "mujer",
+      "order": 2,
+      "isActive": true
+    },
+    {
+      "name": "Niño",
+      "slug": "nino",
+      "order": 4,
+      "isActive": true
+    },
+    {
+      "name": "Accesorios",
+      "slug": "accesorios",
+      "order": 5,
+      "isActive": true
+    },
+    {
+      "name": "Outlet",
+      "slug": "outlet",
+      "order": 7,
+      "isActive": true
+    }
+  ],
+  "sizes": [
+    {
+      "label": "10",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "12",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "14",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "16",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "4",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "6",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "8",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "L",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "M",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "S",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "ÚNICA",
+      "category": "Default",
+      "sortOrder": 0
+    },
+    {
+      "label": "XL",
+      "category": "Default",
+      "sortOrder": 0
+    }
+  ],
+  "colors": [
+    {
+      "name": "Azul",
+      "hex": "#0066CC",
+      "swatchUrl": null,
+      "sourceImageUrl": null,
+      "cropX": null,
+      "cropY": null,
+      "cropRadius": null
+    },
+    {
+      "name": "Azul · Ballena Azul",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-ballena-azul-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Caracoles Azules",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-caracoles-azules-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Dinosaurios fósiles",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-dinosaurios-fosiles-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Letras urbanas",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-letras-urbanas-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Neon Abstracto",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-neon-abstracto-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Prisma pastel",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-prisma-pastel-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-azul-prisma-pastel-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul · Turquesa",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/azul-turquesa-swatch.png",
+      "sourceImageUrl": "/uploads/products/p005-azul-turquesa-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul marino",
+      "hex": "#1E3A8A",
+      "swatchUrl": null,
+      "sourceImageUrl": null,
+      "cropX": null,
+      "cropY": null,
+      "cropRadius": null
+    },
+    {
+      "name": "Azul marino · Manchas abstractas",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/p001-azul-marino-manchas-abstractas-swatch.png",
+      "sourceImageUrl": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul oscuro · Píxeles abstractos",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/p001-azul-oscuro-pixeles-abstractos-swatch.png",
+      "sourceImageUrl": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Azul vibrante · Puntos pixelados",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/p001-azul-vibrante-puntos-pixelados-swatch.png",
+      "sourceImageUrl": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Celeste · Hoja celeste",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/celeste-hoja-celeste-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Celeste · Perlas Marinas",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/celeste-perlas-marinas-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Gris · Carros infantiles",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/gris-carros-infantiles-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Morado · Caracoles Morados",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/morado-caracoles-morados-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-morado-caracoles-morados-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Morado · Red Geométrica",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/morado-red-geometrica-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-morado-red-geometrica-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Naranja · Nebulosa",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/naranja-nebulosa-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Negro",
+      "hex": "#000000",
+      "swatchUrl": null,
+      "sourceImageUrl": null,
+      "cropX": null,
+      "cropY": null,
+      "cropRadius": null
+    },
+    {
+      "name": "Negro · Flamenco Piña",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/negro-flamenco-pina-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-negro-flamenco-pina-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Negro · Unicornio Florar",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/negro-unicornio-florar-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-negro-unicornio-florar-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Negro claro · Letras urbanas",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/negro-claro-letras-urbanas-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Negro oscuro · Letras urbanas",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/negro-oscuro-letras-urbanas-swatch.png",
+      "sourceImageUrl": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rojo · Dinosaurios animados",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rojo-dinosaurios-animados-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosa · Frutas y Stitch",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosa-frutas-y-stitch-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosa · Papagayo",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosa-papagayo-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosa · Sirena Fucsia",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosa-sirena-fucsia-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-rosa-sirena-fucsia-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosado · Flores",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosado-flores-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-rosado-flores-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosado · Peces Coloridos",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosado-peces-coloridos-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosado · Sirena Azul",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosado-sirena-azul-swatch.png",
+      "sourceImageUrl": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Rosado · Unicornios Lineales",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/rosado-unicornios-lineales-swatch.png",
+      "sourceImageUrl": "/uploads/products/p007-rosado-unicornios-lineales-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Turquesa",
+      "hex": "#00B4D8",
+      "swatchUrl": null,
+      "sourceImageUrl": null,
+      "cropX": null,
+      "cropY": null,
+      "cropRadius": null
+    },
+    {
+      "name": "Turquesa · Carros infantiles",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/turquesa-carros-infantiles-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    },
+    {
+      "name": "Verde · Dinosaurios fósiles",
+      "hex": null,
+      "swatchUrl": "/uploads/colors/verde-dinosaurios-fosiles-swatch.png",
+      "sourceImageUrl": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+      "cropX": 50,
+      "cropY": 50,
+      "cropRadius": 22
+    }
+  ],
+  "products": [
+    {
+      "code": "P001",
+      "title": "ROPA DE BAÑO",
+      "slug": "p001-ropa-de-bano",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Azul marino · Manchas abstractas"
+        },
+        {
+          "url": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Azul oscuro · Píxeles abstractos"
+        },
+        {
+          "url": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Azul vibrante · Puntos pixelados"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P001-Espalda nadadora-Píxeles abstractos-Azul oscuro-M",
+          "modelo": "Espalda nadadora",
+          "estampado": "Píxeles abstractos",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul oscuro · Píxeles abstractos",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Espalda nadadora-Píxeles abstractos-Azul oscuro-S",
+          "modelo": "Espalda nadadora",
+          "estampado": "Píxeles abstractos",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 1,
+          "isActive": true,
+          "colorName": "Azul oscuro · Píxeles abstractos",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-oscuro-pixeles-abstractos-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-L",
+          "modelo": "Espalda nadadora",
+          "estampado": "Puntos pixelados",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 55,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Azul vibrante · Puntos pixelados",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-M",
+          "modelo": "Espalda nadadora",
+          "estampado": "Puntos pixelados",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul vibrante · Puntos pixelados",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-S",
+          "modelo": "Espalda nadadora",
+          "estampado": "Puntos pixelados",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 1,
+          "isActive": true,
+          "colorName": "Azul vibrante · Puntos pixelados",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-vibrante-puntos-pixelados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-14",
+          "modelo": "Tirantes cruzados",
+          "estampado": "Manchas abstractas",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul marino · Manchas abstractas",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-16",
+          "modelo": "Tirantes cruzados",
+          "estampado": "Manchas abstractas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul marino · Manchas abstractas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-M",
+          "modelo": "Tirantes cruzados",
+          "estampado": "Manchas abstractas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Azul marino · Manchas abstractas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-S",
+          "modelo": "Tirantes cruzados",
+          "estampado": "Manchas abstractas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul marino · Manchas abstractas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p001-azul-marino-manchas-abstractas-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P002",
+      "title": "JAMMER",
+      "slug": "p002-jammer",
+      "description": "",
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": true,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Azul · Letras urbanas"
+        },
+        {
+          "url": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Gris · Carros infantiles"
+        },
+        {
+          "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Negro claro · Letras urbanas"
+        },
+        {
+          "url": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 3,
+          "colorName": "Rojo · Dinosaurios animados"
+        },
+        {
+          "url": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 4,
+          "colorName": "Turquesa · Carros infantiles"
+        },
+        {
+          "url": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 5,
+          "colorName": "Azul · Dinosaurios fósiles"
+        },
+        {
+          "url": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 6,
+          "colorName": "Verde · Dinosaurios fósiles"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P002-Único-Carros infantiles-Gris-10",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 7,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Gris-4",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Gris-6",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Gris-8",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 13,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Turquesa-10",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Turquesa-4",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Turquesa-6",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Carros infantiles-Turquesa-8",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 7,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios animados-Rojo-10",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios animados-Rojo-4",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios animados-Rojo-6",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 30,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios animados-Rojo-8",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Azul-12",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 7,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Azul-14",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Azul-16",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Verde-12",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Verde-14",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Dinosaurios fósiles-Verde-16",
+          "modelo": "Único",
+          "estampado": "Dinosaurios fósiles",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Azul-14",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Azul-16",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 10,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Azul-L",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Azul-M",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Azul-S",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-14",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-16",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 11,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-L",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-M",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-S",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 15,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P002-Único-Letras urbanas-Negro claro-XL",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 110,
+          "oldPrice": null,
+          "distributorPrice": 55,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "XL",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p002-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P004",
+      "title": "POLO M/C",
+      "slug": "p004-polo-m-c",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Gris · Carros infantiles"
+        },
+        {
+          "url": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Turquesa · Carros infantiles"
+        },
+        {
+          "url": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Rojo · Dinosaurios animados"
+        },
+        {
+          "url": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 3,
+          "colorName": "Azul · Dinosaurios fósiles"
+        },
+        {
+          "url": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 4,
+          "colorName": "Verde · Dinosaurios fósiles"
+        },
+        {
+          "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 5,
+          "colorName": "Azul · Letras urbanas"
+        },
+        {
+          "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 6,
+          "colorName": "Negro claro · Letras urbanas"
+        },
+        {
+          "url": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 7,
+          "colorName": "Negro oscuro · Letras urbanas"
+        },
+        {
+          "url": "/uploads/products/p004-negro-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 8,
+          "colorName": "Negro"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P004-Único-Carros infantiles-Gris-10",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Gris-4",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Gris-6",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Gris-8",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Gris · Carros infantiles",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-gris-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Turquesa-10",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Turquesa-4",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Turquesa-6",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Carros infantiles-Turquesa-8",
+          "modelo": "Único",
+          "estampado": "Carros infantiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Turquesa · Carros infantiles",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-turquesa-carros-infantiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios animados-Rojo-10",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios animados-Rojo-4",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "4",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios animados-Rojo-6",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "6",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios animados-Rojo-8",
+          "modelo": "Único",
+          "estampado": "Dinosaurios animados",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rojo · Dinosaurios animados",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-rojo-dinosaurios-animados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Azul-12",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 9,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Azul-14",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Azul-16",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Azul · Dinosaurios fósiles",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Verde-12",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Verde-14",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Dinosaurios Fósiles-Verde-16",
+          "modelo": "Único",
+          "estampado": "Dinosaurios Fósiles",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Verde · Dinosaurios fósiles",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-verde-dinosaurios-fosiles-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Azul-14",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Azul-16",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Azul-L",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 1,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Azul-M",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Azul-S",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Azul · Letras urbanas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-azul-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-14",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 70,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nino"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-16",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-L",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 1,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-M",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 13,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-S",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro claro-XL",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 55,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Negro claro · Letras urbanas",
+          "sizeLabel": "XL",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-claro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro oscuro-16",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Negro oscuro · Letras urbanas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro oscuro-L",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Negro oscuro · Letras urbanas",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro oscuro-M",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 6,
+          "isActive": true,
+          "colorName": "Negro oscuro · Letras urbanas",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Letras urbanas-Negro oscuro-S",
+          "modelo": "Único",
+          "estampado": "Letras urbanas",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro oscuro · Letras urbanas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-oscuro-letras-urbanas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Negro-Negro-M",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 50,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P004-Único-Negro-Negro-S",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 45,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p004-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p004-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P005",
+      "title": "POLO M/L",
+      "slug": "p005-polo-m-l",
+      "description": "",
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": true,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p005-azul-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Azul"
+        },
+        {
+          "url": "/uploads/products/p005-negro-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Negro"
+        },
+        {
+          "url": "/uploads/products/p005-azul-turquesa-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Azul · Turquesa"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P005-Único-Azul-Azul-M",
+          "modelo": "Único",
+          "estampado": "Azul",
+          "price": 120,
+          "oldPrice": null,
+          "distributorPrice": 65,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Azul",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Azul-Azul-S",
+          "modelo": "Único",
+          "estampado": "Azul",
+          "price": 110,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Azul",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Negro-Negro-16",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 110,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Negro-Negro-L",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 120,
+          "oldPrice": null,
+          "distributorPrice": 65,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Negro-Negro-M",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 120,
+          "oldPrice": null,
+          "distributorPrice": 65,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Negro-Negro-S",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 110,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 0,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Turquesa-Azul-M",
+          "modelo": "Único",
+          "estampado": "Turquesa",
+          "price": 120,
+          "oldPrice": null,
+          "distributorPrice": 65,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Turquesa",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-azul-turquesa-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-azul-turquesa-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P005-Único-Turquesa-Azul-S",
+          "modelo": "Único",
+          "estampado": "Turquesa",
+          "price": 110,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Azul · Turquesa",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p005-azul-turquesa-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p005-azul-turquesa-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P006",
+      "title": "TRAJE DE AGUA",
+      "slug": "p006-traje-de-agua",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Azul · Ballena Azul"
+        },
+        {
+          "url": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Rosa · Frutas y Stitch"
+        },
+        {
+          "url": "/uploads/products/p006-morado-caracoles-morados-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Morado · Caracoles Morados"
+        },
+        {
+          "url": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 3,
+          "colorName": "Naranja · Nebulosa"
+        },
+        {
+          "url": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 4,
+          "colorName": "Rosa · Papagayo"
+        },
+        {
+          "url": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 5,
+          "colorName": "Celeste · Hoja celeste"
+        },
+        {
+          "url": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 6,
+          "colorName": "Rosado · Sirena Azul"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P006-Único-Ballena Azul-Azul-10",
+          "modelo": "Único",
+          "estampado": "Ballena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Azul · Ballena Azul",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Ballena Azul-Azul-12",
+          "modelo": "Único",
+          "estampado": "Ballena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Azul · Ballena Azul",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Ballena Azul-Azul-14",
+          "modelo": "Único",
+          "estampado": "Ballena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Azul · Ballena Azul",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-azul-ballena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Caracoles Morados-Morado-10",
+          "modelo": "Único",
+          "estampado": "Caracoles Morados",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Morado · Caracoles Morados",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-morado-caracoles-morados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-morado-caracoles-morados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Frutas y Stitch-Rosa-12",
+          "modelo": "Único",
+          "estampado": "Frutas y Stitch",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 5,
+          "isActive": true,
+          "colorName": "Rosa · Frutas y Stitch",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Frutas y Stitch-Rosa-14",
+          "modelo": "Único",
+          "estampado": "Frutas y Stitch",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rosa · Frutas y Stitch",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosa-frutas-y-stitch-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Hoja celeste-Celeste-L",
+          "modelo": "Único",
+          "estampado": "Hoja celeste",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Celeste · Hoja celeste",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Hoja celeste-Celeste-M",
+          "modelo": "Único",
+          "estampado": "Hoja celeste",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Celeste · Hoja celeste",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-celeste-hoja-celeste-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Nebulosa-Naranja-L",
+          "modelo": "Único",
+          "estampado": "Nebulosa",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Naranja · Nebulosa",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Nebulosa-Naranja-M",
+          "modelo": "Único",
+          "estampado": "Nebulosa",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Naranja · Nebulosa",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Nebulosa-Naranja-S",
+          "modelo": "Único",
+          "estampado": "Nebulosa",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Naranja · Nebulosa",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-naranja-nebulosa-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Papagayo-Rosa-L",
+          "modelo": "Único",
+          "estampado": "Papagayo",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rosa · Papagayo",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Papagayo-Rosa-M",
+          "modelo": "Único",
+          "estampado": "Papagayo",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Rosa · Papagayo",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Papagayo-Rosa-S",
+          "modelo": "Único",
+          "estampado": "Papagayo",
+          "price": 180,
+          "oldPrice": null,
+          "distributorPrice": 120,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rosa · Papagayo",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosa-papagayo-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Sirena Azul-Rosado-10",
+          "modelo": "Único",
+          "estampado": "Sirena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rosado · Sirena Azul",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Sirena Azul-Rosado-12",
+          "modelo": "Único",
+          "estampado": "Sirena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 4,
+          "isActive": true,
+          "colorName": "Rosado · Sirena Azul",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P006-Único-Sirena Azul-Rosado-14",
+          "modelo": "Único",
+          "estampado": "Sirena Azul",
+          "price": 160,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Sirena Azul",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p006-rosado-sirena-azul-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P007",
+      "title": "ATLETIC",
+      "slug": "p007-atletic",
+      "description": "",
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": true,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Rosado · Peces Coloridos"
+        },
+        {
+          "url": "/uploads/products/p007-rosado-unicornios-lineales-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 1,
+          "colorName": "Rosado · Unicornios Lineales"
+        },
+        {
+          "url": "/uploads/products/p007-morado-caracoles-morados-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 2,
+          "colorName": "Morado · Caracoles Morados"
+        },
+        {
+          "url": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 3,
+          "colorName": "Azul · Caracoles Azules"
+        },
+        {
+          "url": "/uploads/products/p007-rosa-sirena-fucsia-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 4,
+          "colorName": "Rosa · Sirena Fucsia"
+        },
+        {
+          "url": "/uploads/products/p007-morado-red-geometrica-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 5,
+          "colorName": "Morado · Red Geométrica"
+        },
+        {
+          "url": "/uploads/products/p007-rosado-flores-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 6,
+          "colorName": "Rosado · Flores"
+        },
+        {
+          "url": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 7,
+          "colorName": "Azul · Neon Abstracto"
+        },
+        {
+          "url": "/uploads/products/p007-azul-prisma-pastel-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 8,
+          "colorName": "Azul · Prisma pastel"
+        },
+        {
+          "url": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 9,
+          "colorName": "Celeste · Perlas Marinas"
+        },
+        {
+          "url": "/uploads/products/p007-negro-unicornio-florar-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 10,
+          "colorName": "Negro · Unicornio Florar"
+        },
+        {
+          "url": "/uploads/products/p007-negro-flamenco-pina-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 11,
+          "colorName": "Negro · Flamenco Piña"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P007-Único-Caracoles Azules-Azul-10",
+          "modelo": "Único",
+          "estampado": "Caracoles Azules",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Caracoles Azules",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Caracoles Azules-Azul-12",
+          "modelo": "Único",
+          "estampado": "Caracoles Azules",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Caracoles Azules",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-azul-caracoles-azules-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Caracoles Morados-Morado-10",
+          "modelo": "Único",
+          "estampado": "Caracoles Morados",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Morado · Caracoles Morados",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-morado-caracoles-morados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-morado-caracoles-morados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Caracoles Morados-Morado-12",
+          "modelo": "Único",
+          "estampado": "Caracoles Morados",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Morado · Caracoles Morados",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-morado-caracoles-morados-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-morado-caracoles-morados-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Flamenco Piña-Negro-S",
+          "modelo": "Único",
+          "estampado": "Flamenco Piña",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Negro · Flamenco Piña",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-negro-flamenco-pina-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-negro-flamenco-pina-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Flores-Rosado-14",
+          "modelo": "Único",
+          "estampado": "Flores",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Flores",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosado-flores-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosado-flores-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Neon Abstracto-Azul-14",
+          "modelo": "Único",
+          "estampado": "Neon Abstracto",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Neon Abstracto",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Neon Abstracto-Azul-16",
+          "modelo": "Único",
+          "estampado": "Neon Abstracto",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Neon Abstracto",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-azul-neon-abstracto-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Peces Coloridos-Rosado-10",
+          "modelo": "Único",
+          "estampado": "Peces Coloridos",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Peces Coloridos",
+          "sizeLabel": "10",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Peces Coloridos-Rosado-12",
+          "modelo": "Único",
+          "estampado": "Peces Coloridos",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Peces Coloridos",
+          "sizeLabel": "12",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Peces Coloridos-Rosado-8",
+          "modelo": "Único",
+          "estampado": "Peces Coloridos",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Peces Coloridos",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosado-peces-coloridos-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Perlas Marinas-Celeste-16",
+          "modelo": "Único",
+          "estampado": "Perlas Marinas",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Celeste · Perlas Marinas",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Perlas Marinas-Celeste-S",
+          "modelo": "Único",
+          "estampado": "Perlas Marinas",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Celeste · Perlas Marinas",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-celeste-perlas-marinas-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Prisma pastel-Azul-16",
+          "modelo": "Único",
+          "estampado": "Prisma pastel",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Azul · Prisma pastel",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-azul-prisma-pastel-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-azul-prisma-pastel-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Red Geométrica-Morado-14",
+          "modelo": "Único",
+          "estampado": "Red Geométrica",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 70,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Morado · Red Geométrica",
+          "sizeLabel": "14",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-morado-red-geometrica-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-morado-red-geometrica-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Sirena Fucsia-Rosa-8",
+          "modelo": "Único",
+          "estampado": "Sirena Fucsia",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosa · Sirena Fucsia",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosa-sirena-fucsia-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosa-sirena-fucsia-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Unicornio Florar-Negro-S",
+          "modelo": "Único",
+          "estampado": "Unicornio Florar",
+          "price": 150,
+          "oldPrice": null,
+          "distributorPrice": 80,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Negro · Unicornio Florar",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "mujer"
+          ],
+          "productImageUrl": "/uploads/products/p007-negro-unicornio-florar-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-negro-unicornio-florar-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P007-Único-Unicornios Lineales-Rosado-8",
+          "modelo": "Único",
+          "estampado": "Unicornios Lineales",
+          "price": 100,
+          "oldPrice": null,
+          "distributorPrice": 60,
+          "stock": 3,
+          "isActive": true,
+          "colorName": "Rosado · Unicornios Lineales",
+          "sizeLabel": "8",
+          "sectionSlugs": [
+            "nina"
+          ],
+          "productImageUrl": "/uploads/products/p007-rosado-unicornios-lineales-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p007-rosado-unicornios-lineales-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P008",
+      "title": "SHORT",
+      "slug": "p008-short",
+      "description": "",
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "trajes-de-bano",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p008-negro-diag.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Negro"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P008-Único-Negro-Negro-16",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 80,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "16",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p008-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p008-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P008-Único-Negro-Negro-L",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 80,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "L",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p008-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p008-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P008-Único-Negro-Negro-M",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 80,
+          "oldPrice": null,
+          "distributorPrice": 40,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "M",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p008-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p008-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "sku": "P008-Único-Negro-Negro-S",
+          "modelo": "Único",
+          "estampado": "Negro",
+          "price": 80,
+          "oldPrice": null,
+          "distributorPrice": 35,
+          "stock": 2,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "S",
+          "sectionSlugs": [
+            "hombre"
+          ],
+          "productImageUrl": "/uploads/products/p008-negro-diag.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p008-negro-diag.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P013",
+      "title": "NECESER",
+      "slug": "p013-neceser",
+      "description": "",
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": true,
+      "categorySlug": "mochilas",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p013-neceser.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Azul marino"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P013-Impermeable-Azul marino-UNICA",
+          "modelo": "Impermeable",
+          "estampado": null,
+          "price": 45,
+          "oldPrice": null,
+          "distributorPrice": 25,
+          "stock": 8,
+          "isActive": true,
+          "colorName": "Azul marino",
+          "sizeLabel": "ÚNICA",
+          "sectionSlugs": [
+            "accesorios"
+          ],
+          "productImageUrl": "/uploads/products/p013-neceser.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p013-neceser.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P016",
+      "title": "LENTE WINNER ESPEJO ADULTO",
+      "slug": "p016-lente-winner-espejo-adulto",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "lentes",
+      "brandName": "WINNER",
+      "images": [
+        {
+          "url": "/uploads/products/p016-lente-winner.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Negro"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P016-Espejo Adulto-Negro-UNICA",
+          "modelo": "Espejo Adulto",
+          "estampado": null,
+          "price": 55,
+          "oldPrice": null,
+          "distributorPrice": 32,
+          "stock": 10,
+          "isActive": true,
+          "colorName": "Negro",
+          "sizeLabel": "ÚNICA",
+          "sectionSlugs": [
+            "accesorios"
+          ],
+          "productImageUrl": "/uploads/products/p016-lente-winner.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p016-lente-winner.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P035",
+      "title": "GORRO WINNER SILICONA",
+      "slug": "p035-gorro-winner-silicona",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "gorros",
+      "brandName": "WINNER",
+      "images": [
+        {
+          "url": "/uploads/products/p035-gorro-winner.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Turquesa"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P035-Silicona-Turquesa-UNICA",
+          "modelo": "Silicona",
+          "estampado": null,
+          "price": 30,
+          "oldPrice": null,
+          "distributorPrice": 18,
+          "stock": 15,
+          "isActive": true,
+          "colorName": "Turquesa",
+          "sizeLabel": "ÚNICA",
+          "sectionSlugs": [
+            "accesorios"
+          ],
+          "productImageUrl": "/uploads/products/p035-gorro-winner.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p035-gorro-winner.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "P054",
+      "title": "TABLA",
+      "slug": "p054-tabla",
+      "description": null,
+      "material": null,
+      "weight": null,
+      "isActive": true,
+      "isFeatured": false,
+      "categorySlug": "equipamiento-y-entrenamiento",
+      "brandName": "TIBURONAZO",
+      "images": [
+        {
+          "url": "/uploads/products/p054-tabla.jpg",
+          "alt": "Vista 3D Diagonal",
+          "order": 0,
+          "colorName": "Turquesa"
+        }
+      ],
+      "variants": [
+        {
+          "sku": "P054-Entrenamiento EVA-Turquesa-UNICA",
+          "modelo": "Entrenamiento EVA",
+          "estampado": null,
+          "price": 50,
+          "oldPrice": null,
+          "distributorPrice": 28,
+          "stock": 12,
+          "isActive": true,
+          "colorName": "Turquesa",
+          "sizeLabel": "ÚNICA",
+          "sectionSlugs": [
+            "accesorios"
+          ],
+          "productImageUrl": "/uploads/products/p054-tabla.jpg",
+          "imageUrls": [
+            {
+              "url": "/uploads/products/p054-tabla.jpg",
+              "order": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "inventoryMoves": [
+    {
+      "code": "INV-IMP-P001-1797983204821-0",
+      "date": "2026-12-22T23:46:44.839Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-14"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-1",
+      "date": "2026-12-22T23:46:44.844Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-16"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-2",
+      "date": "2026-12-22T23:46:44.846Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-S"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-3",
+      "date": "2026-12-22T23:46:44.848Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Tirantes cruzados-Manchas abstractas-Azul marino-M"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-4",
+      "date": "2026-12-22T23:46:44.850Z",
+      "type": "ENTRADA",
+      "quantity": 1,
+      "stockAfter": 1,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Espalda nadadora-Píxeles abstractos-Azul oscuro-S"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-5",
+      "date": "2026-12-22T23:46:44.852Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Espalda nadadora-Píxeles abstractos-Azul oscuro-M"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-6",
+      "date": "2026-12-22T23:46:44.853Z",
+      "type": "ENTRADA",
+      "quantity": 1,
+      "stockAfter": 1,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-S"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-7",
+      "date": "2026-12-22T23:46:44.855Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-M"
+    },
+    {
+      "code": "INV-IMP-P001-1797983204821-8",
+      "date": "2026-12-22T23:46:44.857Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P001",
+      "sku": "P001-Espalda nadadora-Puntos pixelados-Azul vibrante-L"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-0",
+      "date": "2026-12-23T00:01:08.814Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-1",
+      "date": "2026-12-23T00:01:08.817Z",
+      "type": "ENTRADA",
+      "quantity": 10,
+      "stockAfter": 10,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-2",
+      "date": "2026-12-23T00:01:08.820Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Azul-S"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-3",
+      "date": "2026-12-23T00:01:08.822Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Azul-M"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-4",
+      "date": "2026-12-23T00:01:08.824Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Azul-L"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-5",
+      "date": "2026-12-23T00:01:08.826Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Gris-4"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-6",
+      "date": "2026-12-23T00:01:08.828Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Gris-6"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-7",
+      "date": "2026-12-23T00:01:08.830Z",
+      "type": "ENTRADA",
+      "quantity": 13,
+      "stockAfter": 13,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Gris-8"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-8",
+      "date": "2026-12-23T00:01:08.832Z",
+      "type": "ENTRADA",
+      "quantity": 7,
+      "stockAfter": 7,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Gris-10"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-9",
+      "date": "2026-12-23T00:01:08.834Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-14"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-10",
+      "date": "2026-12-23T00:01:08.836Z",
+      "type": "ENTRADA",
+      "quantity": 11,
+      "stockAfter": 11,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-16"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-11",
+      "date": "2026-12-23T00:01:08.837Z",
+      "type": "ENTRADA",
+      "quantity": 15,
+      "stockAfter": 15,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-S"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-12",
+      "date": "2026-12-23T00:01:08.839Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-M"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-13",
+      "date": "2026-12-23T00:01:08.840Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-L"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-14",
+      "date": "2026-12-23T00:01:08.843Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Letras urbanas-Negro claro-XL"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-15",
+      "date": "2026-12-23T00:01:08.845Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios animados-Rojo-4"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-16",
+      "date": "2026-12-23T00:01:08.847Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios animados-Rojo-6"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-17",
+      "date": "2026-12-23T00:01:08.849Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios animados-Rojo-8"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-18",
+      "date": "2026-12-23T00:01:08.852Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios animados-Rojo-10"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-19",
+      "date": "2026-12-23T00:01:08.853Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Turquesa-4"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-20",
+      "date": "2026-12-23T00:01:08.855Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Turquesa-6"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-21",
+      "date": "2026-12-23T00:01:08.858Z",
+      "type": "ENTRADA",
+      "quantity": 7,
+      "stockAfter": 7,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Turquesa-8"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-22",
+      "date": "2026-12-23T00:01:08.860Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Carros infantiles-Turquesa-10"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-23",
+      "date": "2026-12-23T00:01:08.862Z",
+      "type": "ENTRADA",
+      "quantity": 7,
+      "stockAfter": 7,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Azul-12"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-24",
+      "date": "2026-12-23T00:01:08.864Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-25",
+      "date": "2026-12-23T00:01:08.866Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-26",
+      "date": "2026-12-23T00:01:08.868Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Verde-12"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-27",
+      "date": "2026-12-23T00:01:08.870Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Verde-14"
+    },
+    {
+      "code": "INV-IMP-P002-1797984068802-28",
+      "date": "2026-12-23T00:01:08.872Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P002",
+      "sku": "P002-Único-Dinosaurios fósiles-Verde-16"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-0",
+      "date": "2026-12-23T00:01:08.890Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Ballena Azul-Azul-10"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-1",
+      "date": "2026-12-23T00:01:08.892Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Ballena Azul-Azul-12"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-2",
+      "date": "2026-12-23T00:01:08.894Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Ballena Azul-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-3",
+      "date": "2026-12-23T00:01:08.897Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Frutas y Stitch-Rosa-12"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-4",
+      "date": "2026-12-23T00:01:08.900Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Frutas y Stitch-Rosa-14"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-5",
+      "date": "2026-12-23T00:01:08.902Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Caracoles Morados-Morado-10"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-6",
+      "date": "2026-12-23T00:01:08.905Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Nebulosa-Naranja-S"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-7",
+      "date": "2026-12-23T00:01:08.907Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Nebulosa-Naranja-M"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-8",
+      "date": "2026-12-23T00:01:08.909Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Nebulosa-Naranja-L"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-9",
+      "date": "2026-12-23T00:01:08.911Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Papagayo-Rosa-S"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-10",
+      "date": "2026-12-23T00:01:08.913Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Papagayo-Rosa-M"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-11",
+      "date": "2026-12-23T00:01:08.915Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Papagayo-Rosa-L"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-12",
+      "date": "2026-12-23T00:01:08.917Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Hoja celeste-Celeste-M"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-13",
+      "date": "2026-12-23T00:01:08.919Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Hoja celeste-Celeste-L"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-14",
+      "date": "2026-12-23T00:01:08.920Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Sirena Azul-Rosado-10"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-15",
+      "date": "2026-12-23T00:01:08.922Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Sirena Azul-Rosado-12"
+    },
+    {
+      "code": "INV-IMP-P006-1797984068885-16",
+      "date": "2026-12-23T00:01:08.924Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P006",
+      "sku": "P006-Único-Sirena Azul-Rosado-14"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-0",
+      "date": "2026-12-23T00:01:08.943Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Peces Coloridos-Rosado-8"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-1",
+      "date": "2026-12-23T00:01:08.945Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Peces Coloridos-Rosado-10"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-2",
+      "date": "2026-12-23T00:01:08.947Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Peces Coloridos-Rosado-12"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-3",
+      "date": "2026-12-23T00:01:08.949Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Unicornios Lineales-Rosado-8"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-4",
+      "date": "2026-12-23T00:01:08.951Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Caracoles Morados-Morado-10"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-5",
+      "date": "2026-12-23T00:01:08.952Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Caracoles Morados-Morado-12"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-6",
+      "date": "2026-12-23T00:01:08.954Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Caracoles Azules-Azul-10"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-7",
+      "date": "2026-12-23T00:01:08.956Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Caracoles Azules-Azul-12"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-8",
+      "date": "2026-12-23T00:01:08.958Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Sirena Fucsia-Rosa-8"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-9",
+      "date": "2026-12-23T00:01:08.960Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Red Geométrica-Morado-14"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-10",
+      "date": "2026-12-23T00:01:08.962Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Flores-Rosado-14"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-11",
+      "date": "2026-12-23T00:01:08.964Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Neon Abstracto-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-12",
+      "date": "2026-12-23T00:01:08.966Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Neon Abstracto-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-13",
+      "date": "2026-12-23T00:01:08.967Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Prisma pastel-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-14",
+      "date": "2026-12-23T00:01:08.969Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Perlas Marinas-Celeste-16"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-15",
+      "date": "2026-12-23T00:01:08.971Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Perlas Marinas-Celeste-S"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-16",
+      "date": "2026-12-23T00:01:08.973Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Unicornio Florar-Negro-S"
+    },
+    {
+      "code": "INV-IMP-P007-1797984068938-17",
+      "date": "2026-12-23T00:01:08.975Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P007",
+      "sku": "P007-Único-Flamenco Piña-Negro-S"
+    },
+    {
+      "code": "INV-IMP-P008-1797984068977-0",
+      "date": "2026-12-23T00:01:08.981Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P008",
+      "sku": "P008-Único-Negro-Negro-16"
+    },
+    {
+      "code": "INV-IMP-P008-1797984068977-1",
+      "date": "2026-12-23T00:01:08.983Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P008",
+      "sku": "P008-Único-Negro-Negro-S"
+    },
+    {
+      "code": "INV-IMP-P008-1797984068977-2",
+      "date": "2026-12-23T00:01:08.985Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P008",
+      "sku": "P008-Único-Negro-Negro-M"
+    },
+    {
+      "code": "INV-IMP-P008-1797984068977-3",
+      "date": "2026-12-23T00:01:08.986Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P008",
+      "sku": "P008-Único-Negro-Negro-L"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-0",
+      "date": "2026-12-23T00:18:38.465Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Gris-4"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-1",
+      "date": "2026-12-23T00:18:38.475Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Gris-6"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-2",
+      "date": "2026-12-23T00:18:38.478Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Gris-8"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-3",
+      "date": "2026-12-23T00:18:38.480Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Gris-10"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-4",
+      "date": "2026-12-23T00:18:38.482Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Turquesa-4"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-5",
+      "date": "2026-12-23T00:18:38.485Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Turquesa-6"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-6",
+      "date": "2026-12-23T00:18:38.487Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Turquesa-8"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-7",
+      "date": "2026-12-23T00:18:38.489Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Carros infantiles-Turquesa-10"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-8",
+      "date": "2026-12-23T00:18:38.492Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios animados-Rojo-4"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-9",
+      "date": "2026-12-23T00:18:38.494Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios animados-Rojo-6"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-10",
+      "date": "2026-12-23T00:18:38.496Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios animados-Rojo-8"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-11",
+      "date": "2026-12-23T00:18:38.498Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios animados-Rojo-10"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-12",
+      "date": "2026-12-23T00:18:38.500Z",
+      "type": "ENTRADA",
+      "quantity": 9,
+      "stockAfter": 9,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Azul-12"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-13",
+      "date": "2026-12-23T00:18:38.502Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-14",
+      "date": "2026-12-23T00:18:38.503Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-15",
+      "date": "2026-12-23T00:18:38.506Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Verde-12"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-16",
+      "date": "2026-12-23T00:18:38.509Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Verde-14"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-17",
+      "date": "2026-12-23T00:18:38.511Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Dinosaurios Fósiles-Verde-16"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-18",
+      "date": "2026-12-23T00:18:38.513Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Azul-14"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-19",
+      "date": "2026-12-23T00:18:38.515Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Azul-16"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-20",
+      "date": "2026-12-23T00:18:38.517Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Azul-S"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-21",
+      "date": "2026-12-23T00:18:38.519Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Azul-M"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-22",
+      "date": "2026-12-23T00:18:38.520Z",
+      "type": "ENTRADA",
+      "quantity": 1,
+      "stockAfter": 1,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Azul-L"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-23",
+      "date": "2026-12-23T00:18:38.523Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-14"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-24",
+      "date": "2026-12-23T00:18:38.526Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-16"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-25",
+      "date": "2026-12-23T00:18:38.528Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-S"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-26",
+      "date": "2026-12-23T00:18:38.530Z",
+      "type": "ENTRADA",
+      "quantity": 13,
+      "stockAfter": 13,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-M"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-27",
+      "date": "2026-12-23T00:18:38.532Z",
+      "type": "ENTRADA",
+      "quantity": 1,
+      "stockAfter": 1,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-L"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-28",
+      "date": "2026-12-23T00:18:38.534Z",
+      "type": "ENTRADA",
+      "quantity": 5,
+      "stockAfter": 5,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro claro-XL"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-29",
+      "date": "2026-12-23T00:18:38.536Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro oscuro-16"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-31",
+      "date": "2026-12-23T00:18:38.540Z",
+      "type": "ENTRADA",
+      "quantity": 6,
+      "stockAfter": 6,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro oscuro-M"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-32",
+      "date": "2026-12-23T00:18:38.542Z",
+      "type": "ENTRADA",
+      "quantity": 4,
+      "stockAfter": 4,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Letras urbanas-Negro oscuro-L"
+    },
+    {
+      "code": "INV-IMP-P004-1797985118435-34",
+      "date": "2026-12-23T00:18:38.546Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P004",
+      "sku": "P004-Único-Negro-Negro-M"
+    },
+    {
+      "code": "INV-IMP-P005-1797985118543-0",
+      "date": "2026-12-23T00:18:38.554Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P005",
+      "sku": "P005-Único-Azul-Azul-S"
+    },
+    {
+      "code": "INV-IMP-P005-1797985118543-1",
+      "date": "2026-12-23T00:18:38.557Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P005",
+      "sku": "P005-Único-Azul-Azul-M"
+    },
+    {
+      "code": "INV-IMP-P005-1797985118543-6",
+      "date": "2026-12-23T00:18:38.566Z",
+      "type": "ENTRADA",
+      "quantity": 2,
+      "stockAfter": 2,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P005",
+      "sku": "P005-Único-Turquesa-Azul-S"
+    },
+    {
+      "code": "INV-IMP-P005-1797985118543-7",
+      "date": "2026-12-23T00:18:38.570Z",
+      "type": "ENTRADA",
+      "quantity": 3,
+      "stockAfter": 3,
+      "reason": "INICIAL",
+      "note": "Importación inicial Excel P005",
+      "sku": "P005-Único-Turquesa-Azul-M"
+    },
+    {
+      "code": "INV-IMP-P016-1797985166327-0",
+      "date": "2026-12-23T00:19:26.351Z",
+      "type": "ENTRADA",
+      "quantity": 10,
+      "stockAfter": 10,
+      "reason": "INICIAL",
+      "note": "Importación inicial P016",
+      "sku": "P016-Espejo Adulto-Negro-UNICA"
+    },
+    {
+      "code": "INV-IMP-P035-1797985166327-1",
+      "date": "2026-12-23T00:19:26.360Z",
+      "type": "ENTRADA",
+      "quantity": 15,
+      "stockAfter": 15,
+      "reason": "INICIAL",
+      "note": "Importación inicial P035",
+      "sku": "P035-Silicona-Turquesa-UNICA"
+    },
+    {
+      "code": "INV-IMP-P013-1797985166327-2",
+      "date": "2026-12-23T00:19:26.371Z",
+      "type": "ENTRADA",
+      "quantity": 8,
+      "stockAfter": 8,
+      "reason": "INICIAL",
+      "note": "Importación inicial P013",
+      "sku": "P013-Impermeable-Azul marino-UNICA"
+    },
+    {
+      "code": "INV-IMP-P054-1797985166327-3",
+      "date": "2026-12-23T00:19:26.379Z",
+      "type": "ENTRADA",
+      "quantity": 12,
+      "stockAfter": 12,
+      "reason": "INICIAL",
+      "note": "Importación inicial P054",
+      "sku": "P054-Entrenamiento EVA-Turquesa-UNICA"
+    }
+  ]
+}
