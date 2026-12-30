@@ -5,7 +5,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, Package, Tag, BarChart3, ShoppingBag, Users,
   Warehouse, LogOut, Store, ChevronRight, Bookmark, Palette, Ruler,
-  Layers, Menu, X, ChevronLeft, Image as ImageIcon
+  Layers, Menu, X, ChevronLeft, Image as ImageIcon, Sliders
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
@@ -23,6 +23,7 @@ const NAV = [
   { label: "Ventas", href: "/admin/sales", icon: BarChart3, roles: ["ADMIN", "VENDEDOR"] },
   { label: "Pedidos", href: "/admin/orders", icon: ShoppingBag, roles: ["ADMIN", "VENDEDOR"] },
   { label: "Usuarios", href: "/admin/users", icon: Users, roles: ["ADMIN"] },
+  { label: "Ajustes", href: "/admin/settings", icon: Sliders, roles: ["ADMIN"] },
 ];
 
 interface Props { role: string; userName: string; }

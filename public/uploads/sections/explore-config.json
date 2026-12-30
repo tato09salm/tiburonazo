@@ -1,0 +1,47 @@
+{
+  "hombre": {
+    "slug": "hombre",
+    "badge": "Nueva coleccion",
+    "subtitle": "Trajes de baño, polos  y shorts",
+    "imageUrl": "/uploads/sections/3d345535-c7d2-4eb2-bb6e-6e4e02c69e67.jpeg",
+    "gradient": "from-sky-500 via-cyan-600 to-slate-900",
+    "textColor": "#FFFFFF",
+    "order": 1
+  },
+  "mujer": {
+    "slug": "mujer",
+    "badge": "Más Vendidos",
+    "subtitle": "Enterizos, bikinis y polos con protección",
+    "imageUrl": null,
+    "gradient": "from-indigo-500 via-blue-700 to-slate-900",
+    "textColor": "#FFFFFF",
+    "order": 2
+  },
+  "nino": {
+    "slug": "nino",
+    "badge": "Protección UV50+",
+    "subtitle": "Trajes de baño, polos UV y shorts",
+    "imageUrl": null,
+    "gradient": "from-cyan-500 via-sky-700 to-indigo-950",
+    "textColor": "#FFFFFF",
+    "order": 3
+  },
+  "nina": {
+    "slug": "nina",
+    "badge": "Favoritos de temporada",
+    "subtitle": "Bañadores, rashguards y conjuntos UV",
+    "imageUrl": null,
+    "gradient": "from-teal-500 via-cyan-700 to-blue-950",
+    "textColor": "#FFFFFF",
+    "order": 4
+  },
+  "accesorios": {
+    "slug": "accesorios",
+    "badge": "Esenciales",
+    "subtitle": "Lentes, gorros, toallas y más",
+    "imageUrl": null,
+    "gradient": "from-slate-700 via-cyan-800 to-slate-950",
+    "textColor": "#FFFFFF",
+    "order": 5
+  }
+}

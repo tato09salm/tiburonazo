@@ -19,6 +19,9 @@ export async function getActiveSections() {
       variants: {
         where: { isActive: true },
         include: {
+          productImage: {
+            select: { url: true },
+          },
           product: {
             select: {
               isActive: true,

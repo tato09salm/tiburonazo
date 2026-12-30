@@ -7,7 +7,7 @@ import { HeroSlider } from "@/components/hero/HeroSlider";
 import Link from "next/link";
 import { ArrowRight, Zap, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import { splitProductsByModel } from "@/lib/utils";
-import { getCategories } from "@/actions/category.actions";
+import { getExploreSettings } from "@/actions/settings.actions";
 
 const FEATURES = [
   { icon: Truck, label: "Envíos a todo el Perú" },
@@ -16,14 +16,7 @@ const FEATURES = [
   { icon: Zap, label: "Atención rápida" },
 ];
 
-const FALLBACK_GRADIENTS = [
-  "from-blue-600 via-primary to-indigo-800",
-  "from-cyan-600 via-teal-600 to-blue-800",
-  "from-indigo-600 via-purple-600 to-primary",
-  "from-blue-700 via-sky-600 to-cyan-500",
-  "from-slate-800 via-blue-900 to-primary",
-  "from-primary via-blue-600 to-teal-700",
-];
+export const dynamic = "force-dynamic";
 
 async function FeaturedProducts() {
   const { products } = await getProducts({ featured: true, limit: 8 });
@@ -52,9 +45,9 @@ async function NewArrivals() {
 }
 
 export default async function HomePage() {
-  const [heroSlides, categories] = await Promise.all([
+  const [heroSlides, sections] = await Promise.all([
     getActiveHeroSlides(),
-    getCategories(),
+    getExploreSettings(),
   ]);
 
   return (
@@ -78,13 +71,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Category grid */}
-      {categories.length > 0 && (
+      {/* Sections grid: C1 C2 arriba / C3 C4 C5 abajo */}
+      {sections.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 py-12">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="section-title">Explora por categoría</h2>
-              <p className="text-gray-500 text-sm mt-1">Encuentra el equipamiento perfecto para tus entrenamientos</p>
+              <h2 className="section-title">Explora por sección</h2>
+              <p className="text-gray-500 text-sm mt-1">Encuentra la colección ideal según tu categoría</p>
             </div>
             <Link
               href="/productos"
@@ -94,46 +87,76 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4 md:gap-6">
-            {categories.map((cat, idx) => {
-              const fallbackGradient = FALLBACK_GRADIENTS[idx % FALLBACK_GRADIENTS.length];
-              const productCount = (cat as { _count?: { products: number } })._count?.products ?? 0;
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 md:gap-5">
+            {sections.map((sec, idx) => {
+              const isTopRow = idx < 2;
+              const isLastOddMobile = idx === sections.length - 1 && sections.length % 2 !== 0;
 
               return (
                 <Link
-                  key={cat.id}
-                  href={`/categoria/${cat.slug}`}
-                  className="group relative overflow-hidden rounded-2xl min-h-[150px] md:min-h-[190px] flex flex-col justify-end p-5 md:p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/50"
+                  key={sec.id}
+                  href={`/productos?section=${sec.slug}`}
+                  className={`group relative overflow-hidden rounded-2xl flex flex-col justify-between p-5 md:p-6 shadow-sm hover:shadow-xl transition-all duration-500 border border-white/15 ${
+                    isTopRow
+                      ? "md:col-span-3 min-h-[250px] md:min-h-[320px]"
+                      : "md:col-span-2 min-h-[210px] md:min-h-[250px]"
+                  } ${isLastOddMobile ? "sm:col-span-2 md:col-span-2" : ""}`}
                 >
-                  {cat.imageUrl ? (
+                  {sec.imageUrl ? (
                     <>
-                      {/* Real Category Image */}
+                      {/* Imagen de sección full-bleed sin sombreado gris */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={cat.imageUrl}
-                        alt={cat.name}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        src={sec.imageUrl}
+                        alt={sec.name}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
-                      {/* Gradient overlay for text contrast */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15 group-hover:via-black/50 transition-colors" />
+                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 via-black/20 to-transparent pointer-events-none" />
                     </>
                   ) : (
-                    /* Fallback gradient */
-                    <div className={`absolute inset-0 bg-gradient-to-br ${fallbackGradient} opacity-95 group-hover:opacity-100 transition-opacity`} />
+                    <>
+                      {/* Fondo elegante listo para reemplazar con imagen */}
+                      <div className={`absolute inset-0 bg-gradient-to-br ${sec.gradient} transition-transform duration-700 group-hover:scale-105`} />
+                      <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none group-hover:bg-cyan-300/20 transition-colors duration-500" />
+                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+                    </>
                   )}
 
-                  {/* Card Content */}
-                  <div className="relative z-10 text-white">
-                    {productCount > 0 && (
-                      <span className="inline-block text-[11px] font-medium bg-white/20 backdrop-blur-md px-2 py-0.5 rounded-full mb-1.5 text-white/90">
-                        {productCount} {productCount === 1 ? "producto" : "productos"}
+                  {/* Pill superior izquierda */}
+                  <div className="relative z-10">
+                    {sec.badge.trim() && (
+                      <span
+                        className="inline-block text-[11px] font-semibold backdrop-blur-md border px-3 py-1 rounded-full shadow-xs"
+                        style={{
+                          color: sec.textColor || "#FFFFFF",
+                          backgroundColor: "rgba(255,255,255,0.22)",
+                          borderColor: "rgba(255,255,255,0.28)",
+                        }}
+                      >
+                        {sec.badge}
                       </span>
                     )}
-                    <h3 className="font-heading text-lg md:text-2xl font-bold tracking-tight text-white drop-shadow-sm group-hover:text-cyan-200 transition-colors">
-                      {cat.name}
+                  </div>
+
+                  {/* Contenido inferior */}
+                  <div className="relative z-10 pt-6" style={{ color: sec.textColor || "#FFFFFF" }}>
+                    <h3 className="font-heading text-2xl md:text-[26px] font-extrabold tracking-tight drop-shadow-sm transition-colors">
+                      {sec.name}
                     </h3>
-                    <span className="text-xs text-white/80 flex items-center gap-1 mt-1 font-medium group-hover:translate-x-1 transition-transform">
-                      Ver productos <ArrowRight size={13} />
+                    {sec.subtitle.trim() && (
+                      <p className="text-xs md:text-sm opacity-90 mt-0.5 line-clamp-1">
+                        {sec.subtitle}
+                      </p>
+                    )}
+                    <span
+                      className="inline-flex items-center gap-1.5 mt-3 px-4 py-1.5 rounded-full backdrop-blur-md border text-xs font-semibold group-hover:translate-x-0.5 transition-all"
+                      style={{
+                        color: sec.textColor || "#FFFFFF",
+                        backgroundColor: "rgba(255,255,255,0.18)",
+                        borderColor: "rgba(255,255,255,0.28)",
+                      }}
+                    >
+                      Explorar sección <ArrowRight size={13} />
                     </span>
                   </div>
                 </Link>

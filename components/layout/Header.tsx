@@ -10,6 +10,7 @@ import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/lib/role-labels";
 import type { Role } from "@prisma/client";
+import type { TopBarConfig } from "@/lib/topbar-config";
 
 interface Section {
   id: string;
@@ -37,9 +38,10 @@ interface Section {
 
 interface Props {
   initialSections?: Section[];
+  topBar?: TopBarConfig;
 }
 
-export function Header({ initialSections = [] }: Props) {
+export function Header({ initialSections = [], topBar }: Props) {
   const router = useRouter();
   const count = useCartStore((s) => s.count());
   const openCart = useCartStore((s) => s.openCart);
@@ -120,17 +122,31 @@ export function Header({ initialSections = [] }: Props) {
       scrolled ? "bg-white shadow-md" : "bg-white"
     )}>
       {/* Top bar informativa */}
-      <div className="bg-[#11ABC4] text-white text-sm py-1.5 flex items-center justify-center gap-4 font-medium">
-        <div className="flex items-center gap-1.5">
-          <Truck size={14} />
-          <span>Envíos a todo el Perú</span>
+      {(topBar?.isActive ?? true) && (
+        <div
+          className="text-xs sm:text-sm py-1.5 px-4 flex flex-wrap items-center justify-center gap-2 sm:gap-4 font-medium"
+          style={{
+            backgroundColor: topBar?.bgColor || "#11ABC4",
+            color: topBar?.textColor || "#FFFFFF",
+          }}
+        >
+          {(topBar?.promoMessage ?? "¡Envío GRATIS a todo el Perú por compras mayores a S/ 200!") && (
+            <div className="flex items-center gap-1.5 text-center">
+              <Truck size={14} className="shrink-0" />
+              <span>{topBar?.promoMessage ?? "¡Envío GRATIS a todo el Perú por compras mayores a S/ 200!"}</span>
+            </div>
+          )}
+          {(topBar?.promoMessage ?? "Envío") && (topBar?.showPhone ?? true) && (topBar?.phone ?? "943-679-570") && (
+            <span className="opacity-50 hidden sm:inline">·</span>
+          )}
+          {(topBar?.showPhone ?? true) && (topBar?.phone ?? "943-679-570") && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Phone size={14} />
+              <span>WhatsApp: {topBar?.phone ?? "943-679-570"}</span>
+            </div>
+          )}
         </div>
-        <span className="opacity-50">·</span>
-        <div className="flex items-center gap-1.5">
-          <Phone size={14} />
-          <span>943-679-570</span>
-        </div>
-      </div>
+      )}
 
       {/* Contenedor Principal */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between lg:justify-start gap-4">
