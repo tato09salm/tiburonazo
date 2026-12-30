@@ -18,7 +18,7 @@ export interface ProformaOrderInput {
   clientTypeLabel: string;
   document: string;
   phone: string;
-  deliveryMethod: "SHIPPING" | "PICKUP";
+  deliveryMethod: "SHIPPING" | "SHALOM_AGENCY" | "PICKUP";
   deliveryLocation: string;
   shippingCost: number;
   total: number;
@@ -121,7 +121,11 @@ export function buildOrderProformaPdf(order: ProformaOrderInput): jsPDF {
   doc.text("Modalidad:", col1, metaY + 12.5);
   doc.setTextColor(...NAVY);
   doc.text(
-    order.deliveryMethod === "PICKUP" ? "RECOJO EN TIENDA" : "ENVÍO A DOMICILIO",
+    order.deliveryMethod === "PICKUP"
+      ? "RECOJO EN TIENDA"
+      : order.deliveryMethod === "SHALOM_AGENCY"
+      ? "AGENCIA SHALOM"
+      : "ENVÍO A DOMICILIO",
     col1 + 18,
     metaY + 12.5
   );
@@ -139,7 +143,11 @@ export function buildOrderProformaPdf(order: ProformaOrderInput): jsPDF {
   // Fila 3 (Dirección / Sede)
   doc.setTextColor(...TEXT_MUTED);
   doc.text(
-    order.deliveryMethod === "PICKUP" ? "Sede de recojo:" : "Dirección:",
+    order.deliveryMethod === "PICKUP"
+      ? "Sede de recojo:"
+      : order.deliveryMethod === "SHALOM_AGENCY"
+      ? "Agencia Shalom:"
+      : "Dirección:",
     col1,
     metaY + 18.8
   );

@@ -1,21 +1,35 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef, useTransition } from "react";
+import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useSession } from "next-auth/react";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { checkoutSchema, type CheckoutFormData } from "@/lib/validations/checkout.schema";
+import {
+  checkoutSchema,
+  type CheckoutFormData,
+} from "@/lib/validations/checkout.schema";
 import { getMyAddresses } from "@/actions/address.actions";
 import { getPickupStores } from "@/actions/order.actions";
-import { calculateShippingCost } from "@/lib/shipping-service";
+import { getCheckoutPrefillData } from "@/actions/account.actions";
+import {
+  calculateShippingBreakdown,
+  type ShippingDeliveryMethod,
+} from "@/lib/shipping-service";
 
 import { StepIndicator } from "@/components/store/checkout/StepIndicator";
 import { OrderSummary } from "@/components/store/checkout/OrderSummary";
 import { PaymentSection } from "@/components/store/checkout/PaymentSection";
 import { DeliverySelector } from "@/components/store/checkout/DeliverySelector";
 import { ShippingStep } from "@/components/store/checkout/ShippingStep";
-import { PickupStep, type PickupStoreOption } from "@/components/store/checkout/PickupStep";
+import { ShalomAgencyStep } from "@/components/store/checkout/ShalomAgencyStep";
+import {
+  PickupStep,
+  type PickupStoreOption,
+} from "@/components/store/checkout/PickupStep";
+import type { DocumentLookupResult } from "@/components/store/checkout/DocumentLookupField";
 
 interface DBAddress {
   id: string;
@@ -31,7 +45,7 @@ interface DBAddress {
 }
 
 interface FinalOrderPayload {
-  deliveryMethod: "SHIPPING" | "PICKUP";
+  deliveryMethod: ShippingDeliveryMethod;
   firstName: string;
   lastName: string;
   phone: string;
@@ -41,10 +55,11 @@ interface FinalOrderPayload {
   document: string;
   pickupStoreId?: string;
   pickupStoreName?: string;
+  shalomAgency?: string;
 }
 
 export default function CheckoutPage() {
-  const { items, total } = useCart();
+  const { items, total, updateQuantity, removeItem } = useCart();
   const { data: session } = useSession();
   const [, startTransition] = useTransition();
 
@@ -52,10 +67,21 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<string>("WHATSAPP");
   const [addresses, setAddresses] = useState<DBAddress[]>([]);
   const [pickupStores, setPickupStores] = useState<PickupStoreOption[]>([]);
-  const [shippingCost, setShippingCost] = useState<number>(0);
-  const [isCalculating, setIsCalculating] = useState<boolean>(false);
+  const [prefillUser, setPrefillUser] = useState<{
+    firstName: string;
+    lastName: string;
+    phone: string;
+    role: string;
+  }>({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    role: "CLIENTE",
+  });
 
-  const [finalPayload, setFinalPayload] = useState<FinalOrderPayload | null>(null);
+  const [finalPayload, setFinalPayload] = useState<FinalOrderPayload | null>(
+    null
+  );
 
   const totalWeight = useMemo(
     () => items.reduce((acc, item) => acc + 0.2 * item.quantity, 0),
@@ -73,9 +99,11 @@ export default function CheckoutPage() {
   } = useForm<CheckoutFormData>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      deliveryMethod: "SHIPPING",
+      deliveryMethod: "SHALOM_AGENCY",
       addressId: "",
       pickupStoreId: "",
+      shalomUbigeo: "",
+      shalomAgency: "",
       document: "",
       firstName: "",
       lastName: "",
@@ -86,59 +114,115 @@ export default function CheckoutPage() {
   const selectedMethod = watch("deliveryMethod");
   const selectedAddressId = watch("addressId");
   const selectedStoreId = watch("pickupStoreId");
+  const selectedShalomUbigeo = watch("shalomUbigeo") || "";
+  const documentValue = watch("document") || "";
 
-  // 1. Carga de direcciones y tiendas de recojo desde la BD
+  // 1. Carga inicial y autocompletado desde BD (direcciones, sedes, perfil, DNI/RUC y últimas preferencias)
   useEffect(() => {
     startTransition(async () => {
-      const [addrRes, storesRes] = await Promise.all([
+      const [addrRes, storesRes, prefill] = await Promise.all([
         getMyAddresses(),
         getPickupStores(),
+        getCheckoutPrefillData(),
       ]);
-      setAddresses(addrRes as DBAddress[]);
+
+      const typedAddrs = addrRes as DBAddress[];
+      setAddresses(typedAddrs);
       setPickupStores(storesRes);
 
       if (!hasInitialized.current) {
-        const defaultAddr = addrRes.find((a) => a.isDefault);
+        const defaultAddr =
+          typedAddrs.find((a) => a.isDefault) || typedAddrs[0];
         if (defaultAddr) {
           setValue("addressId", defaultAddr.id);
         }
-        if (storesRes.length > 0) {
-          setValue("pickupStoreId", storesRes[0].id);
+
+        const preferredStore =
+          (prefill?.lastPickupStoreId &&
+            storesRes.find((s) => s.id === prefill.lastPickupStoreId)) ||
+          storesRes[0];
+        if (preferredStore) {
+          setValue("pickupStoreId", preferredStore.id);
         }
+
+        if (prefill) {
+          setPrefillUser({
+            firstName: prefill.firstName || "",
+            lastName: prefill.lastName || "",
+            phone: prefill.phone || "",
+            role: prefill.role || "CLIENTE",
+          });
+          if (prefill.document) setValue("document", prefill.document);
+          if (prefill.firstName) setValue("firstName", prefill.firstName);
+          if (prefill.lastName) setValue("lastName", prefill.lastName);
+          if (prefill.phone) setValue("phone", prefill.phone);
+          if (prefill.lastShalomUbigeo)
+            setValue("shalomUbigeo", prefill.lastShalomUbigeo);
+          if (prefill.lastShalomAgency)
+            setValue("shalomAgency", prefill.lastShalomAgency);
+        } else if (session?.user) {
+          const user = session.user as {
+            firstName?: string;
+            lastName?: string;
+            role?: string;
+          };
+          setPrefillUser((prev) => ({
+            ...prev,
+            firstName: user.firstName || "",
+            lastName: user.lastName || "",
+            role: user.role || "CLIENTE",
+          }));
+          if (user.firstName) setValue("firstName", user.firstName);
+          if (user.lastName) setValue("lastName", user.lastName);
+        }
+
         hasInitialized.current = true;
       }
     });
-
-    if (session?.user) {
-      const user = session.user as { firstName?: string; lastName?: string; phone?: string };
-      setValue("firstName", user.firstName || "");
-      setValue("lastName", user.lastName || "");
-      if (user.phone) {
-        setValue("phone", user.phone);
-      }
-    }
   }, [session, setValue]);
 
-  // 2. Cálculo reactivo del coste de envío (Olva Courier)
-  useEffect(() => {
-    const updateShipping = async () => {
-      if (selectedMethod === "SHIPPING" && selectedAddressId) {
-        const target = addresses.find((a) => a.id === selectedAddressId);
-        if (target) {
-          setIsCalculating(true);
-          const cost = await calculateShippingCost({
-            totalWeight,
-            destUbigeo: target.ubigeo,
-          });
-          setShippingCost(cost);
-          setIsCalculating(false);
-        }
-      } else {
-        setShippingCost(0);
-      }
-    };
-    updateShipping();
-  }, [selectedAddressId, selectedMethod, addresses, totalWeight]);
+  const effectiveRole =
+    (session?.user as { role?: string } | undefined)?.role || prefillUser.role;
+
+  // 2. Cálculo reactivo del envío según matriz (Vista Sistemas vs. Vista Cliente)
+  const shippingBreakdown = useMemo(() => {
+    let destUbigeo = "";
+    if (selectedMethod === "SHIPPING" && selectedAddressId) {
+      const target = addresses.find((a) => a.id === selectedAddressId);
+      destUbigeo = target?.ubigeo || "";
+    } else if (selectedMethod === "SHALOM_AGENCY") {
+      destUbigeo = selectedShalomUbigeo;
+    }
+
+    return calculateShippingBreakdown({
+      deliveryMethod: selectedMethod,
+      userRole: effectiveRole,
+      destUbigeo,
+      totalWeight,
+    });
+  }, [
+    selectedMethod,
+    selectedAddressId,
+    selectedShalomUbigeo,
+    addresses,
+    effectiveRole,
+    totalWeight,
+  ]);
+
+  // Cuando la API RENIEC/SUNAT resuelve el DNI/RUC, autocompleta nombres/apellidos
+  const handleDocumentResolved = (res: DocumentLookupResult) => {
+    if (res.firstName) {
+      setValue("firstName", res.firstName, { shouldValidate: true });
+    }
+    if (res.lastName) {
+      setValue("lastName", res.lastName, { shouldValidate: true });
+    }
+    setPrefillUser((prev) => ({
+      ...prev,
+      firstName: res.firstName || prev.firstName,
+      lastName: res.lastName || prev.lastName,
+    }));
+  };
 
   // 3. Envío del paso 1
   const onSubmitForm: SubmitHandler<CheckoutFormData> = (data) => {
@@ -146,20 +230,30 @@ export default function CheckoutPage() {
 
     if (data.deliveryMethod === "SHIPPING") {
       const addr = addresses.find((a) => a.id === data.addressId);
-
       payload = {
         deliveryMethod: "SHIPPING",
-        firstName: addr?.firstName || "",
-        lastName: addr?.lastName || "",
-        phone: addr?.phone || "",
+        firstName: addr?.firstName || data.firstName || "",
+        lastName: addr?.lastName || data.lastName || "",
+        phone: addr?.phone || data.phone || "",
         address: addr?.address || "",
         reference: addr?.reference || "",
         ubigeo: addr?.ubigeo || "",
         document: data.document,
       };
+    } else if (data.deliveryMethod === "SHALOM_AGENCY") {
+      payload = {
+        deliveryMethod: "SHALOM_AGENCY",
+        firstName: data.firstName || "",
+        lastName: data.lastName || "",
+        phone: data.phone || "",
+        document: data.document,
+        shalomAgency: data.shalomAgency?.trim() || "",
+        address: `Agencia Shalom: ${data.shalomAgency?.trim() || ""}`,
+        reference: "Envío interprovincial Shalom (flete contraentrega)",
+        ubigeo: data.shalomUbigeo || "130101",
+      };
     } else {
       const store = pickupStores.find((s) => s.id === data.pickupStoreId);
-
       payload = {
         deliveryMethod: "PICKUP",
         firstName: data.firstName || "",
@@ -168,8 +262,11 @@ export default function CheckoutPage() {
         document: data.document,
         pickupStoreId: store?.id || data.pickupStoreId,
         pickupStoreName: store?.name || "Tienda Principal",
-        address: store?.address || (store ? `Sede ${store.name}` : "Recojo en tienda"),
-        reference: store ? `Recojo en tienda: ${store.name}` : "Recojo en tienda",
+        address:
+          store?.address || (store ? `Sede ${store.name}` : "Recojo en tienda"),
+        reference: store
+          ? `Recojo en tienda: ${store.name}`
+          : "Recojo en tienda",
         ubigeo: "130101",
       };
     }
@@ -181,8 +278,24 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="p-20 text-center font-bold text-gray-400 flex flex-col items-center justify-center min-h-[50vh]">
-        Tu carrito de compras se encuentra vacío.
+      <div className="p-16 text-center flex flex-col items-center justify-center min-h-[55vh] space-y-4">
+        <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+          <ShoppingBag size={30} />
+        </div>
+        <div className="space-y-1">
+          <p className="font-bold text-lg text-gray-800">
+            Tu carrito de compras se encuentra vacío
+          </p>
+          <p className="text-xs text-gray-500">
+            Explora nuestro catálogo y agrega los productos que deseas comprar.
+          </p>
+        </div>
+        <Link
+          href="/productos"
+          className="btn-primary px-6 py-3 rounded-2xl text-xs font-bold inline-flex items-center gap-2"
+        >
+          <ShoppingBag size={15} /> Ir a la tienda
+        </Link>
       </div>
     );
   }
@@ -201,24 +314,52 @@ export default function CheckoutPage() {
             >
               <DeliverySelector
                 selected={selectedMethod}
-                onChange={(val: "SHIPPING" | "PICKUP") =>
+                onChange={(val: ShippingDeliveryMethod) =>
                   setValue("deliveryMethod", val)
                 }
+                userRole={effectiveRole}
               />
 
-              {selectedMethod === "SHIPPING" ? (
+              {selectedMethod === "SHIPPING" && (
                 <ShippingStep
                   addresses={addresses}
                   selectedAddressId={selectedAddressId}
-                  onSelectAddress={(id: string) => setValue("addressId", id)}
+                  onSelectAddress={(id: string) =>
+                    setValue("addressId", id, { shouldValidate: true })
+                  }
                   onRefreshAddresses={async () => {
-                    const res = await getMyAddresses();
-                    setAddresses(res as DBAddress[]);
+                    const res = (await getMyAddresses()) as DBAddress[];
+                    setAddresses(res);
+                    return res;
                   }}
-                  register={register}
+                  documentValue={documentValue}
+                  onDocumentChange={(val) =>
+                    setValue("document", val, { shouldValidate: true })
+                  }
+                  onDocumentResolved={handleDocumentResolved}
+                  prefillUser={prefillUser}
                   errors={errors}
                 />
-              ) : (
+              )}
+
+              {selectedMethod === "SHALOM_AGENCY" && (
+                <ShalomAgencyStep
+                  register={register}
+                  errors={errors}
+                  documentValue={documentValue}
+                  onDocumentChange={(val) =>
+                    setValue("document", val, { shouldValidate: true })
+                  }
+                  onDocumentResolved={handleDocumentResolved}
+                  ubigeoValue={selectedShalomUbigeo}
+                  onUbigeoChange={(val) =>
+                    setValue("shalomUbigeo", val, { shouldValidate: true })
+                  }
+                  userRole={effectiveRole}
+                />
+              )}
+
+              {selectedMethod === "PICKUP" && (
                 <PickupStep
                   register={register}
                   errors={errors}
@@ -227,6 +368,11 @@ export default function CheckoutPage() {
                   onSelectStore={(id: string) =>
                     setValue("pickupStoreId", id, { shouldValidate: true })
                   }
+                  documentValue={documentValue}
+                  onDocumentChange={(val) =>
+                    setValue("document", val, { shouldValidate: true })
+                  }
+                  onDocumentResolved={handleDocumentResolved}
                 />
               )}
             </form>
@@ -238,7 +384,7 @@ export default function CheckoutPage() {
               setPaymentMethod={setPaymentMethod}
               onBack={() => setCurrentStep(1)}
               total={total}
-              shippingCost={shippingCost}
+              shippingBreakdown={shippingBreakdown}
               items={items}
             />
           )}
@@ -247,12 +393,13 @@ export default function CheckoutPage() {
         <OrderSummary
           items={items}
           total={total}
-          shippingCost={shippingCost}
-          isCalculating={isCalculating}
+          shippingBreakdown={shippingBreakdown}
+          isCalculating={false}
           step={currentStep}
-          paymentMethod={paymentMethod}
           formId="checkout-form"
           deliveryMethod={selectedMethod}
+          onUpdateQuantity={updateQuantity}
+          onRemoveItem={removeItem}
         />
       </div>
     </div>

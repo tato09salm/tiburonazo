@@ -13,7 +13,10 @@ interface Props {
   searchParams: Promise<{ created?: string }>;
 }
 
-export default async function OrderTrackingPage({ params, searchParams }: Props) {
+export default async function OrderTrackingPage({
+  params,
+  searchParams,
+}: Props) {
   const session = await auth();
   const { code } = await params;
 
@@ -35,6 +38,10 @@ export default async function OrderTrackingPage({ params, searchParams }: Props)
     deliveryMethod: order.deliveryMethod,
     total: order.total,
     shippingCost: order.shippingCost,
+    showShippingLine: order.showShippingLine,
+    shippingLabel: order.shippingLabel,
+    isQuotePending: order.isQuotePending,
+    isAgencyContraentrega: order.isAgencyContraentrega,
     firstName: order.firstName,
     lastName: order.lastName,
     phone: order.phone,
@@ -42,15 +49,11 @@ export default async function OrderTrackingPage({ params, searchParams }: Props)
     reference: order.reference,
     document: order.document,
     pickupStoreName: order.pickupStoreName,
-    receiptUrl: order.receiptUrl,
-    receiptUploadedAt: order.receiptUploadedAt
-      ? order.receiptUploadedAt.toISOString()
-      : null,
-    receiptRejectionReason: order.receiptRejectionReason,
+    shalomAgency: order.shalomAgency,
     expiresAt: order.expiresAt ? order.expiresAt.toISOString() : null,
+    expiredAt: order.expiredAt ? order.expiredAt.toISOString() : null,
     cancelReason: order.cancelReason,
     createdAt: order.createdAt.toISOString(),
-    proformaPath: order.proformaPath,
     whatsappUrl: order.whatsappUrl,
     items: order.items.map((item) => ({
       id: item.id,

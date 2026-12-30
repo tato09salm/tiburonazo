@@ -7,13 +7,12 @@ import {
   XCircle,
   Loader2,
   MessageCircle,
-  FileText,
-  Upload,
-  AlertTriangle,
   Store,
   Truck,
+  PackageCheck,
   ShieldAlert,
   Clock,
+  CheckCircle2,
 } from "lucide-react";
 import { cn, formatPrice } from "@/lib/utils";
 import { createOrder, createWhatsAppOrder } from "@/actions/order.actions";
@@ -26,6 +25,7 @@ import {
   ENABLE_ONLINE_PAYMENT_GATEWAY,
   ORDER_RESERVATION_HOURS,
 } from "@/lib/constants";
+import type { ShippingBreakdown } from "@/lib/shipping-service";
 import { toast } from "sonner";
 
 export const PaymentSection = ({
@@ -35,10 +35,21 @@ export const PaymentSection = ({
   setPaymentMethod,
   onBack,
   total,
-  shippingCost,
+  shippingBreakdown,
   items,
-}: any) => {
-  const [openAccordion, setOpenAccordion] = useState<"CARD" | "YAPE" | null>(null);
+}: {
+  formData: any;
+  ubigeo?: string;
+  paymentMethod: string;
+  setPaymentMethod: (m: string) => void;
+  onBack: () => void;
+  total: number;
+  shippingBreakdown: ShippingBreakdown;
+  items: any[];
+}) => {
+  const [openAccordion, setOpenAccordion] = useState<"CARD" | "YAPE" | null>(
+    null
+  );
   const [paymentResult, setPaymentResult] = useState<{
     status: string;
     id?: string;
@@ -48,13 +59,15 @@ export const PaymentSection = ({
   const [isCardValid, setIsCardValid] = useState(false);
   const [isYapeValid, setIsYapeValid] = useState(false);
 
-  // Estado para el cierre por WhatsApp
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [waLoading, setWaLoading] = useState(false);
   const [waError, setWaError] = useState("");
 
   const router = useRouter();
   const { clearCart } = useCart();
+  const shippingCost = shippingBreakdown.isQuotePending
+    ? 0
+    : shippingBreakdown.shippingCost;
   const finalTotal = total + shippingCost;
 
   const isFormValid =
@@ -71,11 +84,14 @@ export const PaymentSection = ({
   }) => {
     setPaymentResult(result);
 
-    if ((result.status === "approved" || result.status === "processed") && result.id) {
+    if (
+      (result.status === "approved" || result.status === "processed") &&
+      result.id
+    ) {
       try {
         await createOrder({
           ...formData,
-          ubigeo,
+          ubigeo: ubigeo || formData?.ubigeo || "130101",
           paymentMethod: openAccordion === "YAPE" ? "YAPE" : "MERCADO_PAGO",
           mercadopagoPaymentId: result.id,
           shippingCost,
@@ -110,7 +126,9 @@ export const PaymentSection = ({
     if (!openAccordion) return;
     setLoading(true);
     if (openAccordion === "CARD") {
-      const cardForm = document.getElementById("form-checkout") as HTMLFormElement;
+      const cardForm = document.getElementById(
+        "form-checkout"
+      ) as HTMLFormElement;
       if (cardForm) {
         cardForm.requestSubmit();
       }
@@ -140,8 +158,7 @@ export const PaymentSection = ({
         ubigeo: ubigeo || formData.ubigeo || "130101",
         document: formData.document,
         pickupStoreId: formData.pickupStoreId,
-        shippingCost,
-        origin: window.location.origin,
+        shalomAgency: formData.shalomAgency,
         items: items.map((i: any) => ({
           variantId: i.variantId,
           quantity: i.quantity,
@@ -154,13 +171,16 @@ export const PaymentSection = ({
 
       clearCart();
       setConfirmModalOpen(false);
-      toast.success(`Pedido ${res.code} generado. Continúa en WhatsApp y sube tu comprobante.`);
+      toast.success(
+        `Pedido ${res.code} registrado. Envía el mensaje por WhatsApp para coordinar el pago.`
+      );
       router.push(`/pedido/${res.code}?created=1`);
     } catch (err: any) {
       if (waWindow && !waWindow.closed) {
         waWindow.close();
       }
-      const msg = err?.message || "No se pudo generar el pedido. Intenta nuevamente.";
+      const msg =
+        err?.message || "No se pudo generar el pedido. Intenta nuevamente.";
       setWaError(msg);
       toast.error(msg);
       setConfirmModalOpen(false);
@@ -173,10 +193,13 @@ export const PaymentSection = ({
     return (
       <div className="space-y-6 animate-in fade-in">
         <div className="bg-white p-8 rounded-2xl border shadow-sm text-center">
-          {paymentResult.status === "approved" || paymentResult.status === "processed" ? (
+          {paymentResult.status === "approved" ||
+          paymentResult.status === "processed" ? (
             <>
               <CheckCircle className="mx-auto text-green-500 mb-4" size={64} />
-              <h2 className="text-xl font-bold text-gray-900 mb-2">¡Pago Aprobado!</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">
+                ¡Pago Aprobado!
+              </h2>
               <p className="text-gray-500 mb-6">
                 Tu pago ha sido procesado exitosamente. Tu orden ha sido creada.
               </p>
@@ -186,7 +209,7 @@ export const PaymentSection = ({
                 </p>
               )}
               <button
-                onClick={() => router.push("/cuenta?success=1")}
+                onClick={() => router.push("/cuenta?tab=pedidos&success=1")}
                 className="btn-primary w-full py-4 rounded-2xl font-bold"
               >
                 Ver mi orden
@@ -195,7 +218,9 @@ export const PaymentSection = ({
           ) : (
             <>
               <XCircle className="mx-auto text-red-500 mb-4" size={64} />
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Pago No Completado</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">
+                Pago No Completado
+              </h2>
               <p className="text-gray-500 mb-4">
                 {paymentResult.error ||
                   "El pago no pudo ser procesado. Por favor, intenta con otro método."}
@@ -221,6 +246,20 @@ export const PaymentSection = ({
     );
   }
 
+  const DeliveryIcon =
+    formData?.deliveryMethod === "PICKUP"
+      ? Store
+      : formData?.deliveryMethod === "SHALOM_AGENCY"
+      ? PackageCheck
+      : Truck;
+
+  const deliveryHeading =
+    formData?.deliveryMethod === "PICKUP"
+      ? `Recojo en Tienda · ${formData.pickupStoreName || "Sede"}`
+      : formData?.deliveryMethod === "SHALOM_AGENCY"
+      ? `Recojo en Agencia Shalom · ${formData.shalomAgency || ""}`
+      : "Envío a Domicilio";
+
   return (
     <div className="space-y-6">
       <button
@@ -235,27 +274,24 @@ export const PaymentSection = ({
       {formData && (
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            {formData.deliveryMethod === "PICKUP" ? (
-              <Store size={20} />
-            ) : (
-              <Truck size={20} />
-            )}
+            <DeliveryIcon size={20} />
           </div>
           <div className="text-xs space-y-1 min-w-0">
             <p className="font-extrabold uppercase tracking-wider text-gray-900">
-              {formData.deliveryMethod === "PICKUP"
-                ? `Recojo en Tienda · ${formData.pickupStoreName || "Sede"}`
-                : "Envío a Domicilio"}
+              {deliveryHeading}
             </p>
             <p className="text-gray-600">
-              <strong>{formData.firstName} {formData.lastName}</strong> · Doc: {formData.document} · Tel: {formData.phone}
+              <strong>
+                {formData.firstName} {formData.lastName}
+              </strong>{" "}
+              · Doc: {formData.document} · Tel: {formData.phone}
             </p>
             <p className="text-gray-500 truncate">{formData.address}</p>
           </div>
         </div>
       )}
 
-      {/* Canal principal: Cierre de venta por WhatsApp */}
+      {/* Canal principal: Cierre de venta por WhatsApp (sin subir comprobante) */}
       <div className="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
         <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-5 text-white flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -267,7 +303,7 @@ export const PaymentSection = ({
                 Finalizar compra por WhatsApp
               </h2>
               <p className="text-xs text-emerald-50/90 mt-0.5">
-                Atención directa con un vendedor y confirmación con comprobante de pago
+                Coordina tu pago directamente con nuestro equipo
               </p>
             </div>
           </div>
@@ -277,57 +313,39 @@ export const PaymentSection = ({
         </div>
 
         <div className="p-6 space-y-5">
-          {/* Pasos claros para el cliente */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
-              <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
-                <FileText size={15} />
-              </div>
-              <p className="text-xs font-bold text-slate-900">1. Proforma automática</p>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
-                Al confirmar, generamos tu Proforma PDF y abrimos WhatsApp con tu lista lista para enviar.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+          {/* Pasos simples para el cliente */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
                 <MessageCircle size={15} />
               </div>
-              <p className="text-xs font-bold text-slate-900">2. Recibes forma de pago</p>
+              <p className="text-xs font-bold text-slate-900">
+                1. Envías tu pedido por WhatsApp
+              </p>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Nuestro vendedor revisa tu proforma y te indica las cuentas de Yape, Plin o transferencia.
+                Se abrirá WhatsApp con el código y detalle de tu pedido.
               </p>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
-                <Upload size={15} />
+                <CheckCircle2 size={15} />
               </div>
-              <p className="text-xs font-bold text-slate-900">3. Subes tu recibo aquí</p>
+              <p className="text-xs font-bold text-slate-900">
+                2. El vendedor registra tu compra
+              </p>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Subes la captura de pago en esta pestaña para que el vendedor confirme y registre tu venta.
+                Coordinas el pago directamente por WhatsApp (Yape, Plin o transferencia). Al registrarse, tu compra aparecerá confirmada en tu perfil.
               </p>
             </div>
           </div>
 
-          {/* Advertencia importante: productos no editables + reserva temporal */}
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-xs text-amber-950">
-            <p className="font-bold flex items-center gap-2 text-amber-900">
-              <AlertTriangle size={16} className="text-amber-600 shrink-0" />
-              Importante antes de confirmar tu compra
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-amber-900/90 leading-relaxed">
-              <li>
-                Al hacer clic en <strong>Comprar por WhatsApp</strong>, se enviará tu lista de productos y{" "}
-                <strong>los productos del pedido ya no podrán editarse</strong>. Si luego deseas modificar algo, podrás cancelar este pedido y crear uno nuevo.
-              </li>
-              <li className="flex items-start gap-1 list-none -ml-5 pt-0.5">
-                <Clock size={13} className="shrink-0 mt-0.5 text-amber-700" />
-                <span>
-                  Tu stock quedará reservado por <strong>{ORDER_RESERVATION_HOURS} horas</strong> mientras subes tu comprobante de pago.
-                </span>
-              </li>
-            </ul>
+          {/* Aviso de reserva de 24 horas */}
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-950 flex items-center gap-2">
+            <Clock size={15} className="shrink-0 text-amber-700" />
+            <span>
+              Tu stock quedará reservado durante <strong>{ORDER_RESERVATION_HOURS} horas</strong> mientras se confirma tu pago.
+            </span>
           </div>
 
           {waError && (
@@ -345,6 +363,7 @@ export const PaymentSection = ({
           >
             <MessageCircle size={20} />
             Comprar por WhatsApp · {formatPrice(finalTotal)}
+            {shippingBreakdown.isQuotePending ? " (+ envío)" : ""}
           </button>
         </div>
       </div>
@@ -356,7 +375,6 @@ export const PaymentSection = ({
             OTROS MÉTODOS DE PAGO ONLINE
           </h2>
 
-          {/* ACORDEÓN 1: TARJETA DE CRÉDITO / DÉBITO */}
           <div
             className={cn(
               "bg-white rounded-xl transition-all overflow-hidden border",
@@ -373,7 +391,6 @@ export const PaymentSection = ({
               <span className="font-bold text-sm sm:text-base text-gray-800 tracking-wide uppercase">
                 TARJETA DE CRÉDITO / DÉBITO
               </span>
-
               <div className="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
                 <span className="text-[10px] font-black italic text-[#1A1F71] tracking-tighter">
                   VISA
@@ -384,9 +401,6 @@ export const PaymentSection = ({
                 </div>
                 <span className="text-[9px] font-extrabold text-[#006FCF] bg-[#006FCF]/10 px-1 rounded">
                   AMEX
-                </span>
-                <span className="hidden sm:inline text-[9px] font-bold text-gray-500">
-                  DINERS
                 </span>
               </div>
             </button>
@@ -406,7 +420,6 @@ export const PaymentSection = ({
             )}
           </div>
 
-          {/* ACORDEÓN 2: YAPE */}
           <div
             className={cn(
               "bg-white rounded-xl transition-all overflow-hidden border",
@@ -423,7 +436,6 @@ export const PaymentSection = ({
               <span className="font-bold text-sm sm:text-base text-gray-800 tracking-wide uppercase">
                 YAPE
               </span>
-
               <div className="bg-[#742284] text-white px-2.5 py-0.5 rounded-md font-extrabold text-[11px] tracking-wide">
                 yape
               </div>
@@ -461,19 +473,21 @@ export const PaymentSection = ({
         </div>
       )}
 
-      {/* Modal de advertencia previa a enviar pedido a WhatsApp */}
+      {/* Modal de confirmación antes de abrir WhatsApp */}
       <ConfirmModal
         isOpen={confirmModalOpen}
         onClose={() => !waLoading && setConfirmModalOpen(false)}
         onConfirm={handleConfirmWhatsAppPurchase}
         loading={waLoading}
         type="warning"
-        title="¿Confirmar y enviar pedido a WhatsApp?"
-        message={`Se generará tu Proforma por ${formatPrice(
+        title="¿Confirmar y enviar pedido por WhatsApp?"
+        message={`Se registrará tu reserva por ${ORDER_RESERVATION_HOURS} horas (${formatPrice(
           finalTotal
-        )} y se abrirá WhatsApp en una nueva pestaña con tu lista de productos. Una vez generado el pedido, los productos NO podrán editarse (si deseas cambiar algo, podrás cancelar este pedido y hacer uno nuevo).`}
+        )}${
+          shippingBreakdown.isQuotePending ? " + envío por confirmar" : ""
+        }) y se abrirá WhatsApp con tu código y lista de productos.`}
         confirmText="Sí, abrir WhatsApp"
-        cancelText="Revisar carrito"
+        cancelText="Revisar pedido"
       />
     </div>
   );

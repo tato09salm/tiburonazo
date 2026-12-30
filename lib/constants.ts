@@ -6,6 +6,20 @@ export const SITE_URL = process.env.NEXTAUTH_URL || "http://localhost:3000";
 export const ENABLE_ONLINE_PAYMENT_GATEWAY =
   process.env.NEXT_PUBLIC_ENABLE_CARD_GATEWAY === "true";
 
+// Feature flag para mantener intacto y oculto el tarifario legado de Olva
+export const ENABLE_OLVA_SHIPPING =
+  process.env.NEXT_PUBLIC_ENABLE_OLVA_SHIPPING === "true";
+
+// Costo local de envío a agencia (InDrive) para Cliente Normal (S/ 7.00); Mayorista = gratis (oculto)
+export const LOCAL_INDRIVE_AGENCY_FEE = 7;
+
+// Configuración aislada para Envío a Domicilio local en Trujillo (ubigeos 1301xx)
+// Cambiar a "INDRIVE_ONLY" o "SHALOM_TARIFF" cuando el dueño confirme la tarifa local
+export const TRUJILLO_LOCAL_HOME_DELIVERY_MODE:
+  | "PENDING_CONFIRMATION"
+  | "INDRIVE_ONLY"
+  | "SHALOM_TARIFF" = "PENDING_CONFIRMATION";
+
 // Normaliza celular peruano (si tiene 9 dígitos, antepone 51)
 export function normalizeWhatsAppNumber(raw?: string | null): string {
   const digits = (raw || "").replace(/\D/g, "");
@@ -19,7 +33,7 @@ export const WHATSAPP_SALES_NUMBER = normalizeWhatsAppNumber(
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
 );
 
-export const ORDER_RESERVATION_HOURS = 2;
+export const ORDER_RESERVATION_HOURS = 24;
 
 export const PROFORMA_COMPANY_NAME =
   process.env.PROFORMA_COMPANY_NAME || "TIBURONAZO AQUATIC STORE S.A.C.";

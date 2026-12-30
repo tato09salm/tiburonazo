@@ -3,21 +3,28 @@
 import { prisma } from "@/lib/prisma";
 import { generateOrderCode, getEffectiveVariantPrice } from "@/lib/utils";
 import { auth } from "@/lib/auth";
-import { DeliveryMethod, OrderStatus, PaymentMethod, Prisma } from "@prisma/client";
+import {
+  DeliveryMethod,
+  OrderStatus,
+  PaymentMethod,
+  Prisma,
+} from "@prisma/client";
 import { revalidatePath } from "next/cache";
-import { ORDER_RESERVATION_HOURS, SITE_URL } from "@/lib/constants";
+import { ORDER_RESERVATION_HOURS } from "@/lib/constants";
 import {
   buildWhatsAppOrderUrl,
   CANCELLABLE_BY_CLIENT_STATUSES,
   signProformaToken,
 } from "@/lib/order-helpers";
-import { ROLE_LABELS } from "@/lib/role-labels";
+import { calculateShippingBreakdown } from "@/lib/shipping-service";
 
 async function requireStaff() {
   const session = await auth();
   const role = session?.user?.role;
   if (!session?.user?.id || (role !== "ADMIN" && role !== "VENDEDOR")) {
-    throw new Error("Acceso denegado: se requiere cuenta de Administrador o Vendedor");
+    throw new Error(
+      "Acceso denegado: se requiere cuenta de Administrador o Vendedor"
+    );
   }
   return session;
 }
@@ -33,15 +40,16 @@ export async function getPickupStores() {
 }
 
 /**
- * Libera stock automáticamente de pedidos WhatsApp vencidos que no subieron comprobante.
- * Es seguro frente a concurrencia: solo devuelve stock si el cambio de estado se aplica exactamente una vez.
+ * Marca automáticamente como EXPIRADO (sin eliminar) los pedidos WhatsApp que superaron
+ * las 24 horas sin que el vendedor registre la venta, devolviendo su stock reservado
+ * para Inteligencia de Negocios y recuperación comercial.
  */
 export async function releaseExpiredWhatsAppOrders() {
   const now = new Date();
   const expiredOrders = await prisma.order.findMany({
     where: {
       status: OrderStatus.PENDIENTE_PAGO,
-      receiptUrl: null,
+      saleId: null,
       expiresAt: { lt: now },
     },
     include: { items: true },
@@ -56,12 +64,12 @@ export async function releaseExpiredWhatsAppOrders() {
         where: {
           id: order.id,
           status: OrderStatus.PENDIENTE_PAGO,
-          receiptUrl: null,
+          saleId: null,
         },
         data: {
-          status: OrderStatus.CANCELADO,
-          cancelledAt: now,
-          cancelReason: "Reserva expirada sin comprobante de pago",
+          status: OrderStatus.EXPIRADO,
+          expiredAt: now,
+          cancelReason: `Plazo de ${ORDER_RESERVATION_HOURS}h vencido sin confirmación de pago`,
         },
       });
 
@@ -87,15 +95,16 @@ interface CreateOrderInput {
   phone: string;
   address: string;
   reference?: string;
-  ubigeo: string; // 6 dígitos (INEI)
-  document: string; // DNI o RUC
+  ubigeo: string;
+  document: string;
   pickupStoreId?: string;
   pickupStoreName?: string;
+  shalomAgency?: string;
   paymentMethod: PaymentMethod;
   culqiChargeId?: string;
   mercadopagoPaymentId?: string;
-  shippingCost: number; // 0 si es recojo en tienda
-  total: number; // Suma total de productos + envío
+  shippingCost: number;
+  total: number;
   items: Array<{
     variantId: string;
     quantity: number;
@@ -113,7 +122,7 @@ export async function createOrder(data: CreateOrderInput) {
   const orderCode = generateOrderCode();
 
   return await prisma.$transaction(async (tx) => {
-    if (data.shippingCost > 0) {
+    if (data.deliveryMethod === "SHIPPING" && data.address && data.ubigeo) {
       const existingAddress = await tx.address.findFirst({
         where: {
           userId: session.user.id,
@@ -179,6 +188,7 @@ export async function createOrder(data: CreateOrderInput) {
         document: data.document,
         pickupStoreId: data.pickupStoreId || null,
         pickupStoreName: data.pickupStoreName || null,
+        shalomAgency: data.shalomAgency || null,
         paymentMethod: data.paymentMethod,
         shippingCost: data.shippingCost,
         total: computedTotal,
@@ -215,7 +225,7 @@ export async function createOrder(data: CreateOrderInput) {
 }
 
 export interface CreateWhatsAppOrderInput {
-  deliveryMethod: "SHIPPING" | "PICKUP";
+  deliveryMethod: "SHIPPING" | "SHALOM_AGENCY" | "PICKUP";
   firstName: string;
   lastName: string;
   phone: string;
@@ -224,8 +234,7 @@ export interface CreateWhatsAppOrderInput {
   ubigeo: string;
   document: string;
   pickupStoreId?: string;
-  shippingCost: number;
-  origin?: string;
+  shalomAgency?: string;
   items: Array<{
     variantId: string;
     quantity: number;
@@ -234,9 +243,11 @@ export interface CreateWhatsAppOrderInput {
 
 /**
  * Crea un pedido de cierre por WhatsApp:
- * - Recalcula precios autoritativos según rol (Minorista / Mayorista)
- * - Valida y reserva stock temporalmente (2 horas si no sube comprobante)
- * - Genera URL firmada de Proforma PDF y enlace prellenado de WhatsApp
+ * - Recalcula precios autoritativos según rol (Normal / Mayorista)
+ * - Recalcula envío autoritativamente según la matriz (Vista Sistemas vs. Vista Cliente)
+ * - Guarda DNI/RUC y datos de contacto faltantes en el perfil del usuario para autocompletar
+ * - Reserva stock por 24 horas (si expira sin pago registrado, cambia a EXPIRADO y devuelve stock)
+ * - Genera enlace de WhatsApp simple SIN datos personales ni sensibles
  */
 export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
   const session = await auth();
@@ -247,12 +258,16 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
     throw new Error("Tu carrito está vacío.");
   }
 
-  // Liberamos primero pedidos expirados para no bloquear stock innecesariamente
+  // Expiramos pedidos vencidos primero para liberar stock antes de validar
   await releaseExpiredWhatsAppOrders().catch(() => {});
 
   let pickupStoreName: string | null = null;
-  let resolvedAddress = data.address;
-  let resolvedReference = data.reference || null;
+  let resolvedAddress = data.address?.trim() || "";
+  let resolvedReference = data.reference?.trim() || null;
+  const resolvedShalomAgency =
+    data.deliveryMethod === "SHALOM_AGENCY"
+      ? data.shalomAgency?.trim() || null
+      : null;
 
   if (data.deliveryMethod === "PICKUP") {
     if (data.pickupStoreId) {
@@ -269,14 +284,66 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
       pickupStoreName = "Tienda Principal";
       resolvedAddress = resolvedAddress || "Recojo en tienda";
     }
+  } else if (data.deliveryMethod === "SHALOM_AGENCY") {
+    resolvedAddress = resolvedShalomAgency
+      ? `Agencia Shalom: ${resolvedShalomAgency}`
+      : resolvedAddress || "Recojo en Agencia Shalom";
+    resolvedReference = "Envío interprovincial Shalom (flete contraentrega)";
   }
 
   const orderCode = generateOrderCode();
-  const expiresAt = new Date(Date.now() + ORDER_RESERVATION_HOURS * 60 * 60 * 1000);
+  const expiresAt = new Date(
+    Date.now() + ORDER_RESERVATION_HOURS * 60 * 60 * 1000
+  );
   const userRole = session.user.role;
-  const effectiveShipping = data.deliveryMethod === "PICKUP" ? 0 : Math.max(0, data.shippingCost || 0);
+  const totalWeight = data.items.reduce(
+    (acc, item) => acc + 0.2 * item.quantity,
+    0
+  );
+
+  // Cálculo autoritativo del envío en servidor según la matriz
+  const shippingBreakdown = calculateShippingBreakdown({
+    deliveryMethod: data.deliveryMethod,
+    userRole,
+    destUbigeo: data.ubigeo,
+    totalWeight,
+  });
+
+  const effectiveShipping = shippingBreakdown.shippingCost;
+  const cleanDocument = data.document.replace(/\D/g, "").trim();
+  const cleanFirstName = data.firstName.trim();
+  const cleanLastName = data.lastName.trim();
+  const cleanPhone = data.phone.trim();
 
   const created = await prisma.$transaction(async (tx) => {
+    // Guardar datos faltantes en el perfil del usuario para autocompletar en compras futuras
+    const existingUser = await tx.user.findUnique({
+      where: { id: session.user.id },
+      select: { firstName: true, lastName: true, phone: true, document: true },
+    });
+
+    if (existingUser) {
+      const userUpdates: Prisma.UserUpdateInput = {};
+      if (cleanDocument && existingUser.document !== cleanDocument) {
+        userUpdates.document = cleanDocument;
+      }
+      if (!existingUser.phone && cleanPhone) {
+        userUpdates.phone = cleanPhone;
+      }
+      if (!existingUser.firstName && cleanFirstName) {
+        userUpdates.firstName = cleanFirstName;
+      }
+      if (!existingUser.lastName && cleanLastName) {
+        userUpdates.lastName = cleanLastName;
+      }
+      if (Object.keys(userUpdates).length > 0) {
+        await tx.user.update({
+          where: { id: session.user.id },
+          data: userUpdates,
+        });
+      }
+    }
+
     if (data.deliveryMethod === "SHIPPING" && resolvedAddress && data.ubigeo) {
       const existingAddress = await tx.address.findFirst({
         where: {
@@ -289,9 +356,9 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
         await tx.address.create({
           data: {
             userId: session.user.id,
-            firstName: data.firstName,
-            lastName: data.lastName,
-            phone: data.phone,
+            firstName: cleanFirstName,
+            lastName: cleanLastName,
+            phone: cleanPhone,
             address: resolvedAddress,
             reference: resolvedReference,
             ubigeo: data.ubigeo,
@@ -318,7 +385,9 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
       }
       const v = variantMap.get(item.variantId);
       if (!v || !v.isActive || !v.product.isActive) {
-        throw new Error("Uno de los productos de tu carrito ya no está disponible.");
+        throw new Error(
+          "Uno de los productos de tu carrito ya no está disponible."
+        );
       }
       if (v.stock < item.quantity) {
         throw new Error(
@@ -345,26 +414,33 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
     );
     const computedTotal = itemsSubtotal + effectiveShipping;
 
+    const deliveryEnum =
+      data.deliveryMethod === "PICKUP"
+        ? DeliveryMethod.PICKUP
+        : data.deliveryMethod === "SHALOM_AGENCY"
+        ? DeliveryMethod.SHALOM_AGENCY
+        : DeliveryMethod.SHIPPING;
+
     const order = await tx.order.create({
       data: {
         code: orderCode,
         channel: "WHATSAPP",
         status: OrderStatus.PENDIENTE_PAGO,
-        deliveryMethod:
-          data.deliveryMethod === "PICKUP"
-            ? DeliveryMethod.PICKUP
-            : DeliveryMethod.SHIPPING,
+        deliveryMethod: deliveryEnum,
         userId: session.user.id,
-        firstName: data.firstName.trim(),
-        lastName: data.lastName.trim(),
-        phone: data.phone.trim(),
+        firstName: cleanFirstName,
+        lastName: cleanLastName,
+        phone: cleanPhone,
         address: resolvedAddress,
         reference: resolvedReference,
         ubigeo: data.ubigeo || "130101",
-        document: data.document.trim(),
+        document: cleanDocument,
         pickupStoreId: data.pickupStoreId || null,
         pickupStoreName,
+        shalomAgency: resolvedShalomAgency,
         shippingCost: effectiveShipping,
+        localShippingFee: shippingBreakdown.localAgencyFee,
+        nationalShippingFee: shippingBreakdown.nationalShippingFee,
         total: computedTotal,
         expiresAt,
         items: {
@@ -377,7 +453,7 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
       },
     });
 
-    // Reserva atómica de stock
+    // Reserva atómica de stock por 24 horas
     for (const item of resolvedItems) {
       const updatedVariant = await tx.productVariant.update({
         where: { id: item.variantId },
@@ -393,26 +469,10 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
     return { order, resolvedItems, itemsSubtotal, computedTotal };
   });
 
-  const baseUrl = (data.origin || SITE_URL).replace(/\/+$/, "");
-  const proformaToken = await signProformaToken(created.order.code);
-  const proformaUrl = `${baseUrl}/api/orders/${created.order.code}/proforma?t=${encodeURIComponent(proformaToken)}`;
-
-  const customerName = `${data.firstName.trim()} ${data.lastName.trim()}`.trim();
-  const addressLabel =
-    data.deliveryMethod === "PICKUP"
-      ? [pickupStoreName, resolvedAddress].filter(Boolean).join(" - ")
-      : [resolvedAddress, resolvedReference].filter(Boolean).join(" | Ref: ");
-
+  // Mensaje de WhatsApp simple y sin datos personales ni sensibles (fiel a Vista Cliente)
   const whatsappUrl = buildWhatsAppOrderUrl({
     code: created.order.code,
-    customerName,
-    document: data.document.trim(),
-    phone: data.phone.trim(),
-    clientRoleLabel: ROLE_LABELS[userRole] || "Cliente",
-    deliveryMethod: data.deliveryMethod,
-    addressLabel,
     items: created.resolvedItems.map((i) => ({
-      sku: i.sku,
       title: i.title,
       detail: i.detail,
       quantity: i.quantity,
@@ -420,8 +480,10 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
     })),
     subtotal: created.itemsSubtotal,
     shippingCost: effectiveShipping,
+    showShippingLine: shippingBreakdown.showShippingLine,
+    shippingLabel: shippingBreakdown.shippingLabel,
+    isQuotePending: shippingBreakdown.isQuotePending,
     total: created.computedTotal,
-    proformaUrl,
   });
 
   revalidatePath("/cuenta");
@@ -430,7 +492,6 @@ export async function createWhatsAppOrder(data: CreateWhatsAppOrderInput) {
   return {
     code: created.order.code,
     orderId: created.order.id,
-    proformaUrl,
     whatsappUrl,
     expiresAt: expiresAt.toISOString(),
   };
@@ -448,7 +509,15 @@ export async function getOrderByCode(code: string) {
   const order = await prisma.order.findUnique({
     where: { code },
     include: {
-      user: { select: { id: true, firstName: true, lastName: true, email: true, role: true } },
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+        },
+      },
       items: {
         include: {
           variant: {
@@ -474,36 +543,42 @@ export async function getOrderByCode(code: string) {
 
   if (!order) return null;
 
-  const isStaff = session.user.role === "ADMIN" || session.user.role === "VENDEDOR";
+  const isStaff =
+    session.user.role === "ADMIN" || session.user.role === "VENDEDOR";
   if (order.userId !== session.user.id && !isStaff) {
     return null;
   }
 
-  const baseUrl = SITE_URL.replace(/\/+$/, "");
   const proformaToken = await signProformaToken(order.code);
-  const proformaUrl = `${baseUrl}/api/orders/${order.code}/proforma?t=${encodeURIComponent(proformaToken)}`;
-
   const itemsSubtotal = order.items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
-  const addressLabel =
-    order.deliveryMethod === "PICKUP"
-      ? [order.pickupStoreName, order.address].filter(Boolean).join(" - ")
-      : [order.address, order.reference].filter(Boolean).join(" | Ref: ");
+  const totalWeight = order.items.reduce(
+    (sum, item) => sum + 0.2 * item.quantity,
+    0
+  );
+
+  const breakdown = calculateShippingBreakdown({
+    deliveryMethod: order.deliveryMethod,
+    userRole: order.user.role,
+    destUbigeo: order.ubigeo,
+    totalWeight,
+  });
+
+  const isQuotePending =
+    order.deliveryMethod === "SHIPPING" &&
+    order.shippingCost === 0 &&
+    breakdown.isQuotePending;
 
   const whatsappUrl = buildWhatsAppOrderUrl({
     code: order.code,
-    customerName: `${order.firstName} ${order.lastName}`.trim(),
-    document: order.document,
-    phone: order.phone,
-    clientRoleLabel: ROLE_LABELS[order.user.role] || "Cliente",
-    deliveryMethod: order.deliveryMethod,
-    addressLabel,
     items: order.items.map((item) => ({
-      sku: item.variant.sku || item.variant.product.code,
       title: item.variant.product.title,
-      detail: [item.variant.size?.label && `T.${item.variant.size.label}`, item.variant.color?.name]
+      detail: [
+        item.variant.size?.label && `T.${item.variant.size.label}`,
+        item.variant.color?.name,
+      ]
         .filter(Boolean)
         .join(" / "),
       quantity: item.quantity,
@@ -511,12 +586,18 @@ export async function getOrderByCode(code: string) {
     })),
     subtotal: itemsSubtotal,
     shippingCost: order.shippingCost,
+    showShippingLine: breakdown.showShippingLine,
+    shippingLabel: breakdown.shippingLabel,
+    isQuotePending,
     total: order.total,
-    proformaUrl,
   });
 
   return {
     ...order,
+    showShippingLine: breakdown.showShippingLine,
+    shippingLabel: breakdown.shippingLabel,
+    isQuotePending,
+    isAgencyContraentrega: breakdown.isAgencyContraentrega,
     proformaPath: `/api/orders/${order.code}/proforma?t=${encodeURIComponent(proformaToken)}`,
     whatsappUrl,
   };
@@ -540,7 +621,9 @@ export async function cancelMyOrder(orderId: string, reason?: string) {
   }
 
   if (!CANCELLABLE_BY_CLIENT_STATUSES.includes(order.status)) {
-    throw new Error("Este pedido ya no puede cancelarse porque el pago fue confirmado o ya está finalizado.");
+    throw new Error(
+      "Este pedido ya no puede cancelarse porque el pago fue confirmado o ya está finalizado."
+    );
   }
 
   await prisma.$transaction(async (tx) => {
@@ -559,7 +642,9 @@ export async function cancelMyOrder(orderId: string, reason?: string) {
     });
 
     if (updated.count !== 1) {
-      throw new Error("No se pudo cancelar el pedido porque su estado cambió.");
+      throw new Error(
+        "No se pudo cancelar el pedido porque su estado cambió."
+      );
     }
 
     for (const item of order.items) {
@@ -578,9 +663,12 @@ export async function cancelMyOrder(orderId: string, reason?: string) {
 }
 
 /**
- * Confirma el comprobante de pago (ADMIN o VENDEDOR):
+ * Confirma el pago y registra la venta (ADMIN o VENDEDOR):
+ * - Funciona para pedidos pendientes (<24h) y también permite reactivar pedidos EXPIRADO (+24h) validando stock
  * - Marca la orden como PAGADO
- * - Crea automáticamente el registro de Venta (Sale + SaleItem) sin descontar stock dos veces
+ * - Crea automáticamente la Venta (Sale + SaleItem) visible en /admin/sales
+ * - Registra movimiento SALIDA (VENTAS) en Kardex (InventoryMove) sin descontar stock dos veces
+ * - Permite opcionalmente ajustar el costo de envío confirmado por contabilidad cuando estaba "Por confirmar"
  */
 export async function confirmOrderPayment(
   orderId: string,
@@ -588,13 +676,22 @@ export async function confirmOrderPayment(
     paymentMethod: PaymentMethod;
     storeId?: string;
     operationCode?: string;
+    confirmedShippingCost?: number;
   }
 ) {
   const session = await requireStaff();
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: { items: true },
+    include: {
+      items: {
+        include: {
+          variant: {
+            include: { product: { select: { title: true } } },
+          },
+        },
+      },
+    },
   });
 
   if (!order) throw new Error("Pedido no encontrado");
@@ -608,28 +705,56 @@ export async function confirmOrderPayment(
   // Determinar sede para el registro de venta
   let targetStoreId = input.storeId || order.pickupStoreId || null;
   if (!targetStoreId) {
-    const firstStore = await prisma.store.findFirst({ orderBy: { name: "asc" } });
+    const firstStore = await prisma.store.findFirst({
+      orderBy: { name: "asc" },
+    });
     if (!firstStore) {
-      throw new Error("No existe ninguna tienda registrada en la base de datos para asociar la venta.");
+      throw new Error(
+        "No existe ninguna tienda registrada en la base de datos para asociar la venta."
+      );
     }
     targetStoreId = firstStore.id;
   }
 
   const now = new Date();
   const normalizedDate = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0)
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      0,
+      0,
+      0,
+      0
+    )
   );
   const dateStr = `${normalizedDate.getUTCFullYear()}${String(
     normalizedDate.getUTCMonth() + 1
   ).padStart(2, "0")}${String(normalizedDate.getUTCDate()).padStart(2, "0")}`;
 
+  const itemsSubtotal = order.items.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const finalShippingCost =
+    typeof input.confirmedShippingCost === "number" &&
+    !Number.isNaN(input.confirmedShippingCost) &&
+    input.confirmedShippingCost >= 0
+      ? input.confirmedShippingCost
+      : order.shippingCost;
+  const finalTotal = itemsSubtotal + finalShippingCost;
+
   const destinationLabel =
     order.deliveryMethod === "PICKUP"
       ? `Recojo: ${order.pickupStoreName || order.address}`
-      : `Envío: ${order.address}`;
+      : order.deliveryMethod === "SHALOM_AGENCY"
+      ? `Agencia Shalom: ${order.shalomAgency || order.address}`
+      : `Envío domicilio: ${order.address}`;
+
   const notesText = [
     `Pedido Web ${order.code}`,
     `Cliente: ${order.firstName} ${order.lastName} (${order.document})`,
+    finalShippingCost > 0 ? `Envío: S/ ${finalShippingCost.toFixed(2)}` : null,
     input.operationCode?.trim() ? `Op: ${input.operationCode.trim()}` : null,
   ]
     .filter(Boolean)
@@ -641,9 +766,17 @@ export async function confirmOrderPayment(
       const result = await prisma.$transaction(
         async (tx) => {
           const fresh = await tx.order.findUnique({ where: { id: order.id } });
-          if (!fresh || fresh.saleId || fresh.status === OrderStatus.CANCELADO) {
-            throw new Error("El estado del pedido cambió. Recarga la página.");
+          if (
+            !fresh ||
+            fresh.saleId ||
+            fresh.status === OrderStatus.CANCELADO
+          ) {
+            throw new Error(
+              "El estado del pedido cambió. Recarga la página."
+            );
           }
+
+          const needsStockRededuct = fresh.status === OrderStatus.EXPIRADO;
 
           const agg = await tx.sale.aggregate({
             where: { date: normalizedDate },
@@ -661,7 +794,7 @@ export async function confirmOrderPayment(
               vendedorId: session.user.id,
               paymentMethod: input.paymentMethod,
               status: "COMPLETADA",
-              total: order.total,
+              total: finalTotal,
               destination: destinationLabel,
               notes: notesText,
               items: {
@@ -674,16 +807,59 @@ export async function confirmOrderPayment(
             },
           });
 
+          // Si el pedido estaba EXPIRADO (stock liberado), validar y volver a descontar stock
+          for (let idx = 0; idx < order.items.length; idx++) {
+            const item = order.items[idx];
+            let stockAfter: number;
+
+            if (needsStockRededuct) {
+              const updatedVariant = await tx.productVariant.update({
+                where: { id: item.variantId },
+                data: { stock: { decrement: item.quantity } },
+              });
+              if (updatedVariant.stock < 0) {
+                throw new Error(
+                  `Stock insuficiente para reactivar "${item.variant.product.title}" (${item.variant.sku}).`
+                );
+              }
+              stockAfter = updatedVariant.stock;
+            } else {
+              const currentVariant = await tx.productVariant.findUnique({
+                where: { id: item.variantId },
+                select: { stock: true },
+              });
+              stockAfter = currentVariant?.stock ?? 0;
+            }
+
+            // Registrar salida en Kardex para mantener trazabilidad de ventas
+            await tx.inventoryMove.create({
+              data: {
+                variantId: item.variantId,
+                type: "SALIDA",
+                quantity: item.quantity,
+                reason: "VENTAS",
+                note: `Venta Web ${saleCode} (${order.code})`,
+                date: normalizedDate,
+                code: `INV-WEB-${saleCode}-${idx}`,
+                stockAfter,
+              },
+            });
+          }
+
           await tx.order.update({
             where: { id: order.id },
             data: {
               status: OrderStatus.PAGADO,
               paymentMethod: input.paymentMethod,
               paymentOperationCode: input.operationCode?.trim() || null,
+              shippingCost: finalShippingCost,
+              total: finalTotal,
               confirmedAt: new Date(),
               confirmedById: session.user.id,
               saleId: sale.id,
               expiresAt: null,
+              expiredAt: null,
+              cancelReason: null,
               receiptRejectionReason: null,
             },
           });
@@ -695,6 +871,7 @@ export async function confirmOrderPayment(
 
       revalidatePath("/admin/orders");
       revalidatePath("/admin/sales");
+      revalidatePath("/admin/inventory");
       revalidatePath("/admin/dashboard");
       revalidatePath(`/pedido/${order.code}`);
       revalidatePath("/cuenta");
@@ -717,13 +894,13 @@ export async function confirmOrderPayment(
 }
 
 /**
- * Rechaza el comprobante subido para que el cliente suba uno nuevo sin cancelar el pedido.
+ * Conservada por compatibilidad con rutas heredadas.
  */
 export async function rejectOrderReceipt(orderId: string, reason: string) {
   await requireStaff();
   const cleanReason = reason.trim();
   if (!cleanReason) {
-    throw new Error("Indica el motivo por el cual se observa el comprobante.");
+    throw new Error("Indica el motivo de la observación.");
   }
 
   const order = await prisma.order.findUnique({ where: { id: orderId } });
@@ -745,7 +922,7 @@ export async function rejectOrderReceipt(orderId: string, reason: string) {
 }
 
 /**
- * Cancela un pedido desde el panel Admin/Vendedor y devuelve stock (y anula venta si existía).
+ * Cancela un pedido desde el panel Admin/Vendedor y devuelve stock (si aún estaba reservado o pagado).
  */
 export async function cancelAdminOrder(orderId: string, reason?: string) {
   await requireStaff();
@@ -759,23 +936,28 @@ export async function cancelAdminOrder(orderId: string, reason?: string) {
     return { success: true };
   }
 
+  const stockAlreadyReleased = order.status === OrderStatus.EXPIRADO;
+
   await prisma.$transaction(async (tx) => {
     const updated = await tx.order.updateMany({
       where: { id: order.id, status: { not: OrderStatus.CANCELADO } },
       data: {
         status: OrderStatus.CANCELADO,
         cancelledAt: new Date(),
-        cancelReason: reason?.trim() || "Cancelado por el vendedor/administrador",
+        cancelReason:
+          reason?.trim() || "Cancelado por el vendedor/administrador",
         expiresAt: null,
       },
     });
 
     if (updated.count === 1) {
-      for (const item of order.items) {
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: { stock: { increment: item.quantity } },
-        });
+      if (!stockAlreadyReleased) {
+        for (const item of order.items) {
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stock: { increment: item.quantity } },
+          });
+        }
       }
 
       if (order.saleId) {
@@ -796,7 +978,7 @@ export async function cancelAdminOrder(orderId: string, reason?: string) {
 }
 
 /**
- * Obtiene las órdenes del usuario autenticado
+ * Obtiene las órdenes del usuario autenticado (con enlace WhatsApp simple y metadata de envío).
  */
 export async function getMyOrders() {
   const session = await auth();
@@ -804,18 +986,21 @@ export async function getMyOrders() {
 
   await releaseExpiredWhatsAppOrders().catch(() => {});
 
-  return prisma.order.findMany({
+  const orders = await prisma.order.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
     include: {
+      user: { select: { role: true } },
       items: {
         include: {
           variant: {
             include: {
               size: { select: { label: true } },
               color: { select: { name: true } },
+              productImage: { select: { url: true } },
               product: {
                 select: {
+                  id: true,
                   title: true,
                   slug: true,
                   images: { take: 1, orderBy: { order: "asc" } },
@@ -827,47 +1012,123 @@ export async function getMyOrders() {
       },
     },
   });
+
+  return orders.map((order) => {
+    const itemsSubtotal = order.items.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    const totalWeight = order.items.reduce(
+      (sum, item) => sum + 0.2 * item.quantity,
+      0
+    );
+    const breakdown = calculateShippingBreakdown({
+      deliveryMethod: order.deliveryMethod,
+      userRole: order.user.role,
+      destUbigeo: order.ubigeo,
+      totalWeight,
+    });
+    const isQuotePending =
+      order.deliveryMethod === "SHIPPING" &&
+      order.shippingCost === 0 &&
+      breakdown.isQuotePending;
+
+    const whatsappUrl = buildWhatsAppOrderUrl({
+      code: order.code,
+      items: order.items.map((item) => ({
+        title: item.variant.product.title,
+        detail: [
+          item.variant.size?.label && `T.${item.variant.size.label}`,
+          item.variant.color?.name,
+        ]
+          .filter(Boolean)
+          .join(" / "),
+        quantity: item.quantity,
+        unitPrice: item.price,
+      })),
+      subtotal: itemsSubtotal,
+      shippingCost: order.shippingCost,
+      showShippingLine: breakdown.showShippingLine,
+      shippingLabel: breakdown.shippingLabel,
+      isQuotePending,
+      total: order.total,
+    });
+
+    return {
+      ...order,
+      whatsappUrl,
+      showShippingLine: breakdown.showShippingLine,
+      shippingLabel: breakdown.shippingLabel,
+      isQuotePending,
+    };
+  });
 }
 
 /**
- * Obtiene todas las órdenes para el panel de Vendedor / Admin con filtros y conteos.
+ * Obtiene todas las órdenes para el panel de Vendedor / Admin con búsqueda, filtros, conteos y KPIs BI.
  */
-export async function getAdminOrders(page = 1, statusFilter = "ALL") {
+export async function getAdminOrders(
+  page = 1,
+  statusFilter = "PENDIENTE_PAGO",
+  search = ""
+) {
   await requireStaff();
   await releaseExpiredWhatsAppOrders().catch(() => {});
 
   const limit = 15;
   const skip = (page - 1) * limit;
+  const q = search.trim();
 
-  let where: Prisma.OrderWhereInput = {};
-  if (statusFilter === "POR_CONFIRMAR") {
-    where = { status: OrderStatus.POR_CONFIRMAR };
-  } else if (statusFilter === "PENDIENTE_PAGO") {
-    where = {
+  let statusWhere: Prisma.OrderWhereInput = {};
+  if (statusFilter === "PENDIENTE_PAGO") {
+    statusWhere = {
       status: {
         in: [
           OrderStatus.PENDIENTE_PAGO,
           OrderStatus.PENDIENTE,
+          OrderStatus.POR_CONFIRMAR,
           OrderStatus.COMPROBANTE_RECHAZADO,
         ],
       },
     };
+  } else if (statusFilter === "EXPIRADO") {
+    statusWhere = { status: OrderStatus.EXPIRADO };
   } else if (statusFilter === "PAGADO") {
-    where = { status: OrderStatus.PAGADO };
+    statusWhere = { status: OrderStatus.PAGADO };
   } else if (statusFilter === "DESPACHO") {
-    where = { status: { in: [OrderStatus.ENVIADO, OrderStatus.ENTREGADO] } };
+    statusWhere = { status: { in: [OrderStatus.ENVIADO, OrderStatus.ENTREGADO] } };
   } else if (statusFilter === "CANCELADO") {
-    where = { status: OrderStatus.CANCELADO };
+    statusWhere = { status: OrderStatus.CANCELADO };
   }
 
-  const [orders, total, countsRaw, stores] = await Promise.all([
+  const searchWhere: Prisma.OrderWhereInput = q
+    ? {
+        OR: [
+          { code: { contains: q, mode: "insensitive" } },
+          { document: { contains: q, mode: "insensitive" } },
+          { firstName: { contains: q, mode: "insensitive" } },
+          { lastName: { contains: q, mode: "insensitive" } },
+          { phone: { contains: q, mode: "insensitive" } },
+          { user: { email: { contains: q, mode: "insensitive" } } },
+        ],
+      }
+    : {};
+
+  const where: Prisma.OrderWhereInput = {
+    ...statusWhere,
+    ...searchWhere,
+  };
+
+  const [orders, total, countsRaw, stores, expiredBIOrders] = await Promise.all([
     prisma.order.findMany({
       where,
       skip,
       take: limit,
       orderBy: { createdAt: "desc" },
       include: {
-        user: { select: { firstName: true, lastName: true, email: true, role: true } },
+        user: {
+          select: { firstName: true, lastName: true, email: true, role: true },
+        },
         items: {
           include: {
             variant: {
@@ -886,29 +1147,100 @@ export async function getAdminOrders(page = 1, statusFilter = "ALL") {
       by: ["status"],
       _count: { _all: true },
     }),
-    prisma.store.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.store.findMany({
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+    // Datos de Inteligencia de Negocios para ventas sin confirmar (+24h)
+    prisma.order.findMany({
+      where: { status: OrderStatus.EXPIRADO },
+      select: {
+        id: true,
+        total: true,
+        userId: true,
+        user: { select: { role: true } },
+        items: {
+          select: {
+            quantity: true,
+            price: true,
+            variant: {
+              select: {
+                product: { select: { title: true, code: true } },
+              },
+            },
+          },
+        },
+      },
+    }),
   ]);
 
   const countByStatus = new Map(countsRaw.map((c) => [c.status, c._count._all]));
-  const counts = {
-    all: countsRaw.reduce((sum, c) => sum + c._count._all, 0),
-    porConfirmar: countByStatus.get(OrderStatus.POR_CONFIRMAR) || 0,
-    pendientePago:
-      (countByStatus.get(OrderStatus.PENDIENTE_PAGO) || 0) +
-      (countByStatus.get(OrderStatus.PENDIENTE) || 0) +
-      (countByStatus.get(OrderStatus.COMPROBANTE_RECHAZADO) || 0),
-    pagado: countByStatus.get(OrderStatus.PAGADO) || 0,
-    despacho:
-      (countByStatus.get(OrderStatus.ENVIADO) || 0) +
-      (countByStatus.get(OrderStatus.ENTREGADO) || 0),
-    cancelado: countByStatus.get(OrderStatus.CANCELADO) || 0,
-  };
+  const pendientePagoCount =
+    (countByStatus.get(OrderStatus.PENDIENTE_PAGO) || 0) +
+    (countByStatus.get(OrderStatus.PENDIENTE) || 0) +
+    (countByStatus.get(OrderStatus.POR_CONFIRMAR) || 0) +
+    (countByStatus.get(OrderStatus.COMPROBANTE_RECHAZADO) || 0);
+  const expiradoCount = countByStatus.get(OrderStatus.EXPIRADO) || 0;
+  const pagadoCount = countByStatus.get(OrderStatus.PAGADO) || 0;
+  const despachoCount =
+    (countByStatus.get(OrderStatus.ENVIADO) || 0) +
+    (countByStatus.get(OrderStatus.ENTREGADO) || 0);
+  const canceladoCount = countByStatus.get(OrderStatus.CANCELADO) || 0;
+  const allCount = countsRaw.reduce((sum, c) => sum + c._count._all, 0);
+
+  // Calcular KPIs de BI
+  const totalConfirmed = pagadoCount + despachoCount;
+  const closedBase = totalConfirmed + expiradoCount;
+  const conversionRate =
+    closedBase > 0 ? Math.round((totalConfirmed / closedBase) * 100) : 0;
+
+  const potentialRevenue = expiredBIOrders.reduce((s, o) => s + o.total, 0);
+  const uniqueLeads = new Set(expiredBIOrders.map((o) => o.userId)).size;
+  const wholesaleLeads = expiredBIOrders.filter(
+    (o) => o.user.role === "DISTRIBUIDOR"
+  ).length;
+
+  const productInterestMap = new Map<
+    string,
+    { title: string; units: number; revenue: number }
+  >();
+  for (const o of expiredBIOrders) {
+    for (const item of o.items) {
+      const key = item.variant.product.code;
+      const prev = productInterestMap.get(key) || {
+        title: item.variant.product.title,
+        units: 0,
+        revenue: 0,
+      };
+      prev.units += item.quantity;
+      prev.revenue += item.price * item.quantity;
+      productInterestMap.set(key, prev);
+    }
+  }
+  const topUnclosedProducts = Array.from(productInterestMap.values())
+    .sort((a, b) => b.units - a.units)
+    .slice(0, 4);
 
   return {
     orders,
     total,
     pages: Math.ceil(total / limit),
-    counts,
+    counts: {
+      all: allCount,
+      pendientePago: pendientePagoCount,
+      expirado: expiradoCount,
+      pagado: pagadoCount,
+      despacho: despachoCount,
+      cancelado: canceladoCount,
+    },
+    biMetrics: {
+      unclosedOrders: expiradoCount,
+      uniqueLeads,
+      wholesaleLeads,
+      potentialRevenue,
+      conversionRate,
+      topUnclosedProducts,
+    },
     stores,
   };
 }
