@@ -1,5 +1,5 @@
 import type { OrderStatus } from "@prisma/client";
-import { WHATSAPP_SALES_NUMBER } from "@/lib/constants";
+import { normalizeWhatsAppNumber, WHATSAPP_SALES_NUMBER } from "@/lib/constants";
 import { signPayload, verifyPayload } from "@/lib/signed-token";
 
 export const ORDER_STATUS_META: Record<
@@ -9,31 +9,31 @@ export const ORDER_STATUS_META: Record<
   PENDIENTE: {
     label: "Pendiente",
     badgeClass: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    description: "Pedido registrado pendiente de procesamiento.",
+    description: "Pedido registrado pendiente de confirmación.",
   },
   PENDIENTE_PAGO: {
     label: "Pendiente de pago",
     badgeClass: "bg-amber-100 text-amber-800 border-amber-200",
     description:
-      "Envía tu pedido por WhatsApp, realiza el pago y sube tu comprobante aquí.",
+      "Envía tu mensaje por WhatsApp y coordina el pago con el vendedor dentro de las 24 horas de reserva.",
   },
   POR_CONFIRMAR: {
-    label: "Comprobante en revisión",
+    label: "En revisión",
     badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
     description:
-      "Recibimos tu comprobante. Un vendedor está verificando tu pago para confirmar la venta.",
+      "Un vendedor está verificando tu pago para registrar tu venta.",
   },
   COMPROBANTE_RECHAZADO: {
-    label: "Comprobante observado",
+    label: "Pago observado",
     badgeClass: "bg-orange-100 text-orange-800 border-orange-200",
     description:
-      "Tu comprobante anterior fue observado. Por favor sube una nueva captura legible o revisa el motivo.",
+      "Tu pago fue observado. Coordina con nuestro vendedor por WhatsApp.",
   },
   PAGADO: {
-    label: "Pago confirmado",
+    label: "Compra confirmada",
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
     description:
-      "Tu pago fue verificado y tu venta quedó registrada. Estamos preparando tu pedido.",
+      "Tu pago fue validado y tu compra quedó registrada. Estamos preparando tu pedido.",
   },
   ENVIADO: {
     label: "Enviado / Listo",
@@ -44,6 +44,12 @@ export const ORDER_STATUS_META: Record<
     label: "Entregado",
     badgeClass: "bg-green-100 text-green-800 border-green-200",
     description: "Pedido entregado satisfactoriamente.",
+  },
+  EXPIRADO: {
+    label: "Sin confirmar (+24h)",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-300",
+    description:
+      "El plazo de 24 horas venció sin registro de pago y el stock fue liberado.",
   },
   CANCELADO: {
     label: "Cancelado",
@@ -66,13 +72,36 @@ export const RECEIPT_UPLOADABLE_STATUSES: OrderStatus[] = [
   "COMPROBANTE_RECHAZADO",
 ];
 
+export const CONFIRMED_PURCHASE_STATUSES: OrderStatus[] = [
+  "PAGADO",
+  "ENVIADO",
+  "ENTREGADO",
+];
+
+export function getDeliveryMethodLabel(
+  method: "SHIPPING" | "SHALOM_AGENCY" | "PICKUP",
+  pickupStoreName?: string | null,
+  shalomAgency?: string | null
+): string {
+  if (method === "PICKUP") {
+    return pickupStoreName
+      ? `Recojo en Tienda (${pickupStoreName})`
+      : "Recojo en Tienda Tiburonazo";
+  }
+  if (method === "SHALOM_AGENCY") {
+    return shalomAgency
+      ? `Recojo en Agencia Shalom (${shalomAgency})`
+      : "Recojo en Agencia Shalom";
+  }
+  return "Envío a Domicilio";
+}
+
 interface ProformaTokenPayload {
   purpose: "order_proforma_pdf";
   code: string;
 }
 
 export async function signProformaToken(code: string): Promise<string> {
-  // Válido por 30 días para que el enlace de WhatsApp siga abriendo la proforma
   return signPayload<ProformaTokenPayload>(
     { purpose: "order_proforma_pdf", code },
     60 * 60 * 24 * 30
@@ -84,66 +113,97 @@ export async function verifyProformaToken(
   code: string
 ): Promise<boolean> {
   const payload = await verifyPayload<ProformaTokenPayload>(token);
-  return !!payload && payload.purpose === "order_proforma_pdf" && payload.code === code;
+  return (
+    !!payload &&
+    payload.purpose === "order_proforma_pdf" &&
+    payload.code === code
+  );
 }
 
 export interface WhatsAppMessageItem {
-  sku: string;
   title: string;
-  detail: string;
+  detail?: string;
   quantity: number;
   unitPrice: number;
 }
 
+/**
+ * Construye el mensaje simple de WhatsApp sin datos personales ni sensibles:
+ * - Solo código del pedido, lista simple de productos y resumen de costos (Vista Cliente).
+ * - Nunca incluye nombre del cliente, DNI/RUC, dirección, teléfono ni enlaces internos.
+ */
 export function buildWhatsAppOrderUrl(params: {
   code: string;
-  customerName: string;
-  document: string;
-  phone: string;
-  clientRoleLabel: string;
-  deliveryMethod: "SHIPPING" | "PICKUP";
-  addressLabel: string;
   items: WhatsAppMessageItem[];
   subtotal: number;
   shippingCost: number;
+  showShippingLine: boolean;
+  shippingLabel?: string;
+  isQuotePending?: boolean;
   total: number;
-  proformaUrl: string;
   whatsappNumber?: string;
 }): string {
-  const phoneDest = params.whatsappNumber || WHATSAPP_SALES_NUMBER;
-  const fmt = (n: number) => `S/ ${n.toFixed(2)}`;
+  const phoneDest = normalizeWhatsAppNumber(
+    params.whatsappNumber || WHATSAPP_SALES_NUMBER
+  );
+  const fmt = (n: number) => `S/ ${(Number(n) || 0).toFixed(2)}`;
 
   const itemLines = params.items
     .map(
-      (item, idx) =>
-        `${idx + 1}. [${item.sku}] ${item.title}${item.detail ? ` (${item.detail})` : ""} x${item.quantity} — ${fmt(item.unitPrice * item.quantity)}`
+      (item) =>
+        `• ${item.title}${item.detail ? ` (${item.detail})` : ""} x${item.quantity} — ${fmt(item.unitPrice * item.quantity)}`
     )
     .join("\n");
 
-  const deliveryText =
-    params.deliveryMethod === "PICKUP"
-      ? `Recojo en Tienda (${params.addressLabel})`
-      : `Envío a Domicilio (${params.addressLabel})`;
-
-  const message = [
-    `Hola *TIBURONAZO*, quiero confirmar mi pedido *${params.code}*`,
+  const lines: string[] = [
+    `Hola TIBURONAZO, envío mi pedido:`,
     ``,
-    `*Cliente:* ${params.customerName} (${params.clientRoleLabel})`,
-    `*DNI/RUC:* ${params.document}`,
-    `*Teléfono:* ${params.phone}`,
-    `*Entrega:* ${deliveryText}`,
+    `*Código:* ${params.code}`,
     ``,
-    `*Detalle del pedido:*`,
+    `*Productos:*`,
     itemLines,
     ``,
-    `*Subtotal:* ${fmt(params.subtotal)}`,
-    `*Envío:* ${params.deliveryMethod === "PICKUP" ? "Gratis" : fmt(params.shippingCost)}`,
-    `*TOTAL A PAGAR:* ${fmt(params.total)}`,
-    ``,
-    `*Proforma PDF:* ${params.proformaUrl}`,
-    ``,
-    `Quedo atento(a) a los medios de pago para realizar la transferencia y subir mi comprobante en la web.`,
-  ].join("\n");
+    `*Costo productos:* ${fmt(params.subtotal)}`,
+  ];
 
+  if (params.showShippingLine) {
+    const label =
+      params.shippingLabel === "ENVÍO A DOMICILIO"
+        ? "Envío a domicilio"
+        : "Envío";
+    if (params.isQuotePending) {
+      lines.push(`*${label}:* Por confirmar`);
+    } else {
+      lines.push(`*${label}:* ${fmt(params.shippingCost)}`);
+    }
+  }
+
+  if (params.isQuotePending) {
+    lines.push(`*Total (sin envío):* ${fmt(params.subtotal)}`);
+  } else {
+    lines.push(`*Total:* ${fmt(params.total)}`);
+  }
+
+  const message = lines.join("\n");
+  return phoneDest
+    ? `https://wa.me/${phoneDest}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Enlace de WhatsApp para que el vendedor haga seguimiento comercial a un pedido sin confirmar (+24h).
+ */
+export function buildSellerFollowUpWhatsAppUrl(params: {
+  clientPhone: string;
+  firstName?: string | null;
+  code: string;
+  productTitles: string[];
+}): string {
+  const phoneDest = normalizeWhatsAppNumber(params.clientPhone);
+  const greeting = params.firstName?.trim()
+    ? `Hola ${params.firstName.trim()}`
+    : "Hola";
+  const topProducts = params.productTitles.slice(0, 3).join(", ");
+  const message = `${greeting}, te escribimos de *TIBURONAZO*. Vimos que reservaste el pedido *${params.code}*${topProducts ? ` (${topProducts})` : ""} y quedó pendiente de pago. ¿Deseas que te ayudemos a completarlo?`;
   return `https://wa.me/${phoneDest}?text=${encodeURIComponent(message)}`;
 }

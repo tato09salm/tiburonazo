@@ -16,6 +16,7 @@ model User {
   role                 Role                  @default(CLIENTE)
   wholesaleStatus      WholesaleStatus       @default(NONE)
   phone                String?
+  document             String?
   isActive             Boolean               @default(true)
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
@@ -69,6 +70,19 @@ model PasswordReset {
   createdAt DateTime @default(now())
 
   @@map("password_resets")
+}
+
+model DocumentLookupCache {
+  document     String   @id
+  type         String
+  firstName    String?
+  lastName     String?
+  businessName String?
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("document_lookup_cache")
 }
 
 model Section {
@@ -240,6 +254,7 @@ model InventoryMove {
 
 enum DeliveryMethod {
   SHIPPING
+  SHALOM_AGENCY
   PICKUP
 }
 
@@ -252,6 +267,8 @@ model Order {
   paymentMethod          PaymentMethod?
   total                  Float
   shippingCost           Float          @default(0)
+  localShippingFee       Float          @default(0)
+  nationalShippingFee    Float          @default(0)
   firstName              String
   lastName               String
   phone                  String
@@ -262,6 +279,7 @@ model Order {
   document               String // DNI o RUC
   pickupStoreId          String?
   pickupStoreName        String?
+  shalomAgency           String?
   culqiChargeId          String?
   mercadopagoPaymentId   String?
   receiptUrl             String?
@@ -269,6 +287,7 @@ model Order {
   receiptRejectionReason String?
   paymentOperationCode   String?
   expiresAt              DateTime?
+  expiredAt              DateTime?
   confirmedAt            DateTime?
   confirmedById          String?
   saleId                 String?
@@ -389,6 +408,7 @@ enum OrderStatus {
   PAGADO
   ENVIADO
   ENTREGADO
+  EXPIRADO
   CANCELADO
 }
 

@@ -1,0 +1,5 @@
+{
+  "_comment": "Tarifario configurable de Shalom para Envío a Domicilio (pago previo). Contabilidad puede registrar tarifas por ubigeo (6 dígitos) o por departamento (2 dígitos) con tramos de peso ('0.5', '1', '2', '3', '5'). Mientras un destino no tenga tarifa definida aquí, se marcará como 'Por confirmar' para coordinación con el vendedor/contabilidad.",
+  "byUbigeo": {},
+  "byDepartment": {}
+}

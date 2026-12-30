@@ -57,6 +57,8 @@ export async function GET(request: NextRequest, context: Context) {
   const deliveryLocation =
     order.deliveryMethod === "PICKUP"
       ? [order.pickupStoreName, order.address].filter(Boolean).join(" - ")
+      : order.deliveryMethod === "SHALOM_AGENCY"
+      ? [order.shalomAgency, order.address].filter(Boolean).join(" - ")
       : [order.address, order.reference].filter(Boolean).join(" | Ref: ");
 
   const pdf = buildOrderProformaPdf({
